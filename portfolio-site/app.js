@@ -44,40 +44,60 @@ const WEAR = { oonjal: '#b3124d' }; // a stronger accent for the site than the o
 function wear(p, id) {
   let acc = WEAR[id] || p.acc; const light = lum(acc) > .28, on = light ? '#1b0710' : '#ffffff';
   while (!light && contrast(acc, on) < 4.6) acc = '#' + acc.match(/\w\w/g).map(x => Math.round(parseInt(x, 16) * .95).toString(16).padStart(2, '0')).join('');
-  $('#h-seal').classList.toggle('gold', !light);
   for (const [k, v] of Object.entries({ ds: p.soft, db: p.bg, di: p.ink, da: acc, do: on })) document.documentElement.style.setProperty('--' + k, v);
 }
-// Rings of a moonstone (sandakada pahana), the carved step at old Sri Lankan doorways
-const ring = (n, f) => many(n, i => `<g transform="rotate(${i * 360 / n})">${f(i)}</g>`);
-const MOON = `<svg viewBox="-500 -500 1000 1000" fill="currentColor"><g opacity=".2">${ring(48, () => '<path d="M0-496c18 22 20 40 0 62-20-22-18-40 0-62"/>')}</g><g fill="none" stroke="currentColor" stroke-width="3" opacity=".34"><circle r="426"/><circle r="416"/><circle r="318"/><circle r="308"/><circle r="206"/>${ring(20, () => '<path stroke-width="4" d="M-56-352C-30-404 26-404 34-370c4 24-28 30-32 8M-56-352c22 18 46 18 58 2"/>')}</g><g opacity=".22">${ring(24, () => '<path d="M0-300c36 26 34 62 0 88-34-26-36-62 0-88"/>')}</g><g opacity=".26">${ring(12, () => '<path d="M0-196c46 50 40 104 0 150-40-46-46-100 0-150"/>')}</g></svg>`;
-const initials = d => `${esc([...d.a][0] || '')}<i>&amp;</i>${esc([...d.b][0] || '')}`;
-let worn = '';
 function heroDraw() {
-  const ds = design(S.ds), d = D(S.ds); wear(ds.pal, S.ds);
-  $('#h-m').innerHTML = cover(ds, d, S.lang); $('#h-m').dataset.card = S.ds; $('#h-seal').innerHTML = initials(d);
-  $('#e-names').style.fontFamily = `${ds.font},'Abhaya Libre','Noto Sans Tamil',serif`; $('#e-names').textContent = `${d.a} & ${d.b}`;
-  if (worn !== S.ds) { worn = S.ds; const p = $('#h-post'); p.classList.remove('rise'); void p.offsetWidth; p.classList.add('rise'); }
-  storyDraw(ds, d);
+  const ds = design(S.ds), d = D(S.ds), l = S.lang, v = vars(ds), T = INV[l]; wear(ds.pal, S.ds);
+  $('#h-inv').innerHTML = inviteHTML(ds, d, l, { guest: 'Nimal & family', seats: 4, r: { ans: 'yes', n: 4, meal: 0, wish: '' } });
+  const i = DESIGNS.indexOf(ds), N = DESIGNS[(i + 4) % DESIGNS.length];
+  $('#e-duo').innerHTML = [N, ds].map(x => `<div class="phone"><div class="scr">${cover(x, D(x.id), l)}</div></div>`).join('');
+  // Feature tiles are drawn from the real invitation
+  const one = (b, c = '') => `<div class="inv ${c}" lang="${l}" style="${v}">${b}</div>`;
+  $('#t-env').innerHTML = envelopeHTML(ds, d, l, 'Nimal & family');
+  $('#t-lang').innerHTML = `<div class="tri" style="${v}">${['si', 'en', 'ta'].map(k => `<div lang="${k}"><p>${INV[k].inv}</p><b>${esc(fmtDate(d, k))}</b></div>`).join('')}</div>`;
+  $('#t-rsvp').innerHTML = one(`<section><h3>${T.rsvp}</h3><div class="rs">${rsvpHTML(l, { ans: 'yes', n: 4, meal: 0, wish: '' }, 4)}</div></section>`);
+  $('#t-map').innerHTML = one(`<section><h3>${T.where}</h3><p class="par">${esc(d.venue)}</p><p class="dt">${esc(fmtDate(d, l))}</p><span class="ib go">${T.dir}</span><span class="ib">${T.cal}</span></section>`);
+  const ev = byTime(d.events).slice(0, 4);
+  $('#t-edit').innerHTML = one(`<section><h3>${T.day}</h3><ol>${ev.map((e, i) => `<li class="${i === 1 ? 'mv' : ''}"><time>${i === 1 ? `<s>${esc(fmtTime(e.t, l))}</s> ${esc(fmtTime(later15(e.t), l))}` : esc(fmtTime(e.t, l))}</time><span>${esc(evName(e.x, l))}</span></li>`).join('')}</ol></section>`);
+  lapDraw(ds, d); frame();
 }
-// What one guest sees, step by step, in the chosen design
-function storyDraw(ds, d) {
-  const l = S.lang, who = 'Nimal & family', T = INV[l], v = vars(ds);
+const later15 = x => { const [a, b] = x.split(':').map(Number), m = a * 60 + b + 15; return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+// The three steps, shown on a laptop
+function lapDraw(ds, d) {
+  const l = S.lang, bar = `<div class="lb-top"><b>${esc(CONFIG.brand)}</b><i>${esc(d.a)} &amp; ${esc(d.b)}</i></div>`;
   const screens = [
-    `<div class="chat"><div class="ch"><b>${esc(d.a)} &amp; ${esc(d.b)}</b></div><div class="bub"><div class="bc">${cover(ds, d, l)}</div><p>Dear Nimal &amp; family, please open your invitation</p><u>your-link/nimal</u></div></div>`,
-    envelopeHTML(ds, d, l, who),
-    `<div class="tri" style="${v}">${['si', 'en', 'ta'].map(k => `<div lang="${k}"><p>${INV[k].inv}</p><b>${esc(fmtDate(d, k))}</b><p>${esc(fmtTime(d.time, k))}</p></div>`).join('')}</div>`,
-    `<div class="inv" lang="${l}" style="${v}"><section><h3>${T.rsvp}</h3><div class="rs">${rsvpHTML(l, { ans: 'yes', n: 4, meal: 0, wish: '' }, 4)}</div></section></div>`,
-    `<div class="gl"><div class="big"><div><b>${S.guests.filter(g => g.ans === 'yes').reduce((s, g) => s + g.n, 0)}</b>people coming</div></div>${S.guests.slice(0, 7).map(g => `<div class="gr"><span>${esc(g.name)}</span><b class="${g.ans}">${ANS[g.ans]}</b></div>`).join('')}</div>`
-  ].map(x => `<div class="scr" inert>${x}</div>`);
-  $('#st-phone').innerHTML = screens.join(''); $$('.story .ph').forEach((e, i) => e.innerHTML = `<div class="phone">${screens[i]}</div>`); stepShow(step);
+    `<div class="l1"><div>${[['Names', d.a + ' & ' + d.b], ['Date', fmtDate(d, 'en')], ['Venue', d.venue], ['Design', ds.name]].map(([k, x]) => `<p><small>${k}</small>${esc(x)}</p>`).join('')}<em>Send on WhatsApp</em></div><div class="l-c">${cover(ds, d, l)}</div></div>`,
+    `<div class="l2"><div>${S.guests.slice(0, 6).map(g => `<p><span>${esc(g.name)}</span><em>WhatsApp</em></p>`).join('')}</div><div class="bub"><div class="bc">${cover(ds, d, l)}</div><p>Dear Nimal &amp; family, please open your invitation</p><u>your-link/nimal</u></div></div>`,
+    `<div class="l3">${statHTML()}<div class="l-r">${S.guests.slice(1, 6).map(g => `<p><span>${esc(g.name)}</span><b class="${g.ans}">${ANS[g.ans]}</b></p>`).join('')}</div></div>`
+  ].map(x => `<div class="lscr" inert>${bar}${x}</div>`);
+  $('#lap').innerHTML = screens.join(''); $$('.st .ph').forEach((e, i) => e.innerHTML = `<div class="lap"><div class="ls">${screens[i].replace('lscr', 'lscr on')}</div></div>`); stepShow(step);
 }
 let step = 0;
-function stepShow(i) { step = i; [...$('#st-phone').children].forEach((e, k) => e.classList.toggle('on', k === i)); $$('.story li').forEach((e, k) => e.classList.toggle('on', k === i)); }
+function stepShow(i) { step = i; [...$('#lap').children].forEach((e, k) => e.classList.toggle('on', k === i)); $$('.st li').forEach((e, k) => e.classList.toggle('on', k === i)); }
+// Scrolling moves the phone to the middle, then plays the whole invitation inside it
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), clamp = x => Math.min(1, Math.max(0, x));
+let due = 0, capWas = '';
+function frame() {
+  due = 0; $('#dock').hidden = view() !== 'home' || scrollY < $('.hero').offsetHeight - innerHeight * .5; if (view() !== 'home') return;
+  const hero = $('.hero'), ph = $('#h-phone'), text = $('#h-text'), inv = $('#h-inv'), H = innerHeight, room = hero.offsetHeight - H;
+  if (scrollY > hero.offsetHeight + H) return;
+  const p = calm.matches || room <= 0 ? 0 : clamp(scrollY / room), a = 1 - (1 - clamp(p / .16)) ** 3, q = clamp((p - .18) / .76), small = innerWidth <= 820;
+  const x = small ? 0 : Math.min(innerWidth * .25, 350) * (1 - a), y0 = small ? text.offsetTop + text.offsetHeight + 26 + ph.offsetHeight * .45 - ph.offsetTop : 0;
+  ph.style.transform = `translate(-50%,-50%) translate(${x}px,${y0 * (1 - a)}px) scale(${.9 + .1 * a})`;
+  text.style.opacity = 1 - clamp(p / .09); text.inert = p > .07;
+  const view_ = inv.parentElement.clientHeight, off = (inv.offsetHeight - view_) * q; inv.style.transform = `translateY(${-off}px)`;
+  let key = '';
+  if (p > .17 && p < .97) for (const [sel, k] of [['.cover', 'g1'], ['.who', 'g1'], ['.cd', 'g2'], ['.body ol', 'g6'], ['.body [href*=maps]', 'g4'], ['.rs', 'g5']]) { const e = inv.querySelector(sel); if (e && (e.closest('section') || e).offsetTop < off + view_ * .6) key = k; }
+  if (key !== capWas) { capWas = key; const c = $('#h-cap'); c.classList.toggle('on', !!key); if (key) { c.children[0].textContent = $(`.bento [data-t=${key}]`)?.textContent || t('g1', 'A link with their name'); c.children[1].textContent = $(`.bento [data-t=${key}p]`)?.textContent || t('g1p', 'One invitation, shown to each guest with their own name and seats.'); } }
+}
+const tick = () => { due ||= requestAnimationFrame(frame); };
+addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); calm.addEventListener('change', tick);
 const swatches = el => el.innerHTML = DESIGNS.map(d => `<button type="button" data-ds="${d.id}" aria-label="${d.name}" title="${d.name}" aria-pressed="${d.id === S.ds}">${cover(d, D(d.id))}</button>`).join('');
-const OWN = [[300, 70, -150, 1.5], [340, 170, -190, 1.3], [210, 30, -100, 1.3], [50, 590, 30, 1.6], [140, 640, 70, 1.4], [20, 500, 0, 1.3]].map((l, i) => leaf(...l, i % 2 ? '#8c0b3a' : '#9d0f43', '#d8447a')).join('') + araliya(292, 88, 1.5, 10, '#fff3d6') + araliya(200, 44, .9, 40, '#fff3d6') + araliya(70, 560, 1.6, 30, '#fff3d6') + araliya(166, 606, 1, 0, '#fff3d6');
+const OWN = [[300, 70, -150, 1.5], [340, 170, -190, 1.3], [50, 590, 30, 1.6], [140, 640, 70, 1.4]].map((l, i) => leaf(...l, i % 2 ? '#8c0b3a' : '#9d0f43', '#d8447a')).join('') + araliya(292, 88, 1.5, 10, '#fff3d6') + araliya(200, 44, .9, 40, '#fff3d6') + araliya(70, 560, 1.6, 30, '#fff3d6') + araliya(166, 606, 1, 0, '#fff3d6');
 function galDraw() {
   $('#filters').innerHTML = [['all', 'All'], ['poruwa', 'Poruwa'], ['hindu', 'Hindu'], ['church', 'Church'], ['nikah', 'Nikah'], ['modern', 'Modern'], ['reception', 'Reception']].map(([k, e]) => `<button data-filter="${k}" aria-pressed="${filter === k}">${t(k, e)}</button>`).join('');
-  $('#gal').innerHTML = DESIGNS.filter(d => filter === 'all' || d.kind === filter).map(d => `<article><button class="cv" data-open="${d.id}" aria-label="Open ${d.name}">${cover(d, D(d.id), S.lang)}</button><h3>${d.name}</h3>${S.lang === 'en' ? `<p>${d.text}</p>` : `<p>${t(d.kind)}</p>`}<div class="lk"><button data-open="${d.id}">${t('sample', 'Open sample')}</button><a href="#create" data-ds="${d.id}">${t('use', 'Use this design')}</a></div></article>`).join('') + `<article class="own"><a href="#create" data-plan="custom"><svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${OWN}</svg><span><b>${t('plan_custom', 'Custom design')}</b>${t('f_new', 'A new design drawn only for you')}</span></a></article>`;
+  $('#gal').innerHTML = DESIGNS.filter(d => filter === 'all' || d.kind === filter).map(d => `<article><button class="cv phone" data-open="${d.id}" aria-label="Open ${d.name}"><span class="scr">${cover(d, D(d.id), S.lang)}</span></button><h3>${d.name}</h3>${S.lang === 'en' ? `<p>${d.text}</p>` : `<p>${t(d.kind)}</p>`}<div class="lk"><button data-open="${d.id}">${t('sample', 'Open sample')}</button><a href="#create" data-ds="${d.id}">${t('use', 'Use this design')}</a></div></article>`).join('') + `<article class="own"><a class="phone" href="#create" data-plan="custom"><span class="scr"><svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${OWN}</svg><span><b>${t('plan_custom', 'Custom design')}</b>${t('f_new', 'A new design drawn only for you')}</span></span></a></article>`;
+  $('#r-all').textContent = $('#gal').classList.contains('all') ? t('less', 'Show less') : t('browse', 'Browse all designs');
 }
 function siteLang() {
   document.documentElement.lang = S.lang;
@@ -85,7 +105,7 @@ function siteLang() {
   texts.forEach(([e, k, en]) => e.textContent = fill(t(k, en)));
   $('#h-note').textContent = fill(t('heroNote', 'Designing is free. Prices start at Rs. {p}.'));
   $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === S.lang));
-  $('#plans').innerHTML = CONFIG.plans.map(p => `<article class="${p.best ? 'b' : ''}"><div class="top"><h3>${esc(t('plan_' + p.id, p.name))}</h3>${p.best ? `<span class="tag">${t('best', 'Best value')}</span>` : ''}</div><p class="pr">Rs. ${rs(p.price)}</p><p>${t('once', 'one payment')}</p><ul>${(PLAN_F[p.id] || []).map(([k, e]) => `<li>${t(k, e)}</li>`).join('')}</ul><a class="btn ${p.best ? 'y' : ''}" href="#create" data-plan="${p.id}">${t('choose', 'Choose this')}</a></article>`).join('');
+  $('#plans').innerHTML = CONFIG.plans.map(p => `<article class="${p.best ? 'b' : ''}"><div class="top"><h3>${esc(t('plan_' + p.id, p.name))}</h3>${p.best ? `<span class="tag">${t('best', 'Best value')}</span>` : ''}</div><p class="pr">Rs. ${rs(p.price)}</p><p>${t('once', 'one payment')}</p><ul>${(PLAN_F[p.id] || []).map(([k, e]) => `<li>${t(k, e)}</li>`).join('')}</ul><a class="btn ${p.best ? '' : 'q'}" href="#create" data-plan="${p.id}">${t('choose', 'Choose this')}</a></article>`).join('');
   galDraw(); heroDraw();
 }
 
@@ -157,7 +177,7 @@ function statHTML(full) {
 }
 function phone(x) { let p = x.replace(/\D/g, ''); if (!p) return ''; if (/^0\d{9}$/.test(p)) p = '94' + p.slice(1); else if (/^7\d{8}$/.test(p)) p = '94' + p; return p.length >= 10 && p.length <= 15 ? p : null; }
 function guestDraw() {
-  $('#mini').innerHTML = statHTML() + '<p class="note" style="margin-top:10px">Sample guests</p>'; $('#stats').innerHTML = statHTML(1);
+  $('#mini').innerHTML = statHTML() + '<p class="note">Sample guests</p>'; $('#stats').innerHTML = statHTML(1);
   const q = $('#g-q').value.toLowerCase(), f = $('#g-f').value, d = D(S.ds), IV = { new: 'Not sent', sent: 'Sent', opened: 'Opened' };
   const rows = S.guests.filter(g => g.name.toLowerCase().includes(q) && (!f || g.ans === f));
   $('#g-rows').innerHTML = rows.map(g => `<tr>${[esc(g.name), g.seats, IV[g.inv], ANS[g.ans] + (g.ans === 'yes' || g.ans === 'maybe' ? `, ${g.n}` : ''), g.ans === 'yes' ? INV.en.meals[g.meal] : '', esc(g.wish), `<a target="_blank" rel="noopener" data-sent="${g.id}" href="https://wa.me/${g.ph}?text=${encodeURIComponent(`Dear ${g.name}, with great joy we invite you to the wedding of ${d.a} & ${d.b} on ${fmtDate(d, 'en')} at ${d.venue}. (This is a demo message.)`)}">WhatsApp</a><button data-open="" data-guest="${g.id}">Open</button><button data-del="${g.id}" aria-label="Remove ${esc(g.name)}">Remove</button>`].map((c, i) => `<td data-l="${['Guest', 'Seats', 'Invitation', 'Reply', 'Meal', 'Wish', 'Actions'][i]}">${c}</td>`).join('')}</tr>`).join('') || '<tr><td colspan="7">No guests match.</td></tr>';
@@ -206,12 +226,12 @@ $('#c-form').addEventListener('submit', e => { e.preventDefault(); if (S.step < 
 const view = () => { const h = location.hash.slice(1); return $(`[data-view="${h}"]`) ? h : 'home'; };
 function route(first) {
   const v = view(), h = location.hash.slice(1); $$('[data-view]').forEach(e => e.hidden = e.dataset.view !== v);
-  dockShow(); refresh(); const el = v === 'home' && h && document.getElementById(h);
+  $('#nav').classList.remove('open'); $('#menu').setAttribute('aria-expanded', false); refresh(); tick(); const el = v === 'home' && h && document.getElementById(h);
   if (el && h !== 'home') el.scrollIntoView(); else if (!first || h) scrollTo({ top: 0, behavior: 'instant' });
 }
 function refresh() {
   const v = view(); $$('[data-d]').forEach(e => { if (e !== document.activeElement) e.value = S.d[e.dataset.d] ?? (e.id.startsWith('c-') ? '' : e.type === 'date' ? D(S.ds).date : D(S.ds)[e.dataset.d]); });
-  if (v === 'home') { heroDraw(); galDraw(); swatches($('#h-sw')); $('#tool-c').innerHTML = cover(design('galle'), D('galle')); }
+  if (v === 'home') { heroDraw(); galDraw(); $('#tool-c').innerHTML = cover(design('galle'), D('galle')); }
   if (v === 'create') { makerDraw(); prevDraw(); } if (v === 'save-the-date') { swatches($('#s-sw')); cardDraw(); } if (v === 'checklist') checkDraw(); guestDraw();
 }
 document.addEventListener('click', e => {
@@ -229,6 +249,9 @@ document.addEventListener('click', e => {
   if (x.del) { S.guests = S.guests.filter(g => g.id != x.del); save(); guestDraw(); }
   if (b.classList.contains('seal')) openSeal();
   switch (b.id) {
+    case 'menu': b.setAttribute('aria-expanded', $('#nav').classList.toggle('open')); break;
+    case 'r-prev': slide(-1); break; case 'r-next': slide(1); break;
+    case 'r-all': b.setAttribute('aria-expanded', $('#gal').classList.toggle('all')); galDraw(); if (!$('#gal').classList.contains('all')) $('#designs').scrollIntoView(); break;
     case 'c-addev': { const ev = D(S.ds).events; ev.push({ t: '18:00', x: 'Dinner' }); S.d.events = ev; save(); makerDraw(); prevDraw(); break; }
     case 'c-copy': copy(orderText()); break; case 'c-nophoto': delete S.d.photo; save(); makerDraw(); prevDraw(); break;
     case 'c-over': S.d = {}; S.note = ''; S.step = 0; save(); refresh(); break;
@@ -257,16 +280,10 @@ document.addEventListener('change', async e => {
   catch { toast('That picture could not be opened. Try a JPG or PNG.'); }
 });
 
-/* ---------- scenery ---------- */
-$('#h-moon').innerHTML = $('#e-moon').innerHTML = MOON;
-$('#h-pet').innerHTML = many(9, i => `<svg viewBox="-60 -60 120 120" style="left:${48 + (i * 37) % 50}%;width:${20 + i % 3 * 9}px;animation-duration:${15 + i % 4 * 4}s;animation-delay:-${i * 3.7}s">${araliya(0, 0, 1, i * 25)}</svg>`);
-$('#made-art').innerHTML = `<svg viewBox="0 0 520 320">${[[120, 250, -70, 1.5], [180, 260, -30, 1.7], [330, 270, 20, 1.8], [420, 230, 60, 1.6], [260, 280, -4, 1.7]].map((l, i) => leaf(...l, i % 2 ? '#2f6b4d' : '#3f8560', '#a9cdb2')).join('')}${araliya(150, 240, 1.4, 12)}${araliya(270, 200, 1.9, 40)}${araliya(400, 235, 1.5, 70)}${araliya(330, 300, 1.2, 20)}${araliya(210, 300, 1.1, 0)}</svg>`;
-const storyIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) stepShow($$('.story li').indexOf(e.target)); }), { rootMargin: '-50% 0px -50% 0px' });
-$$('.story li').forEach(e => storyIO.observe(e));
-let heroSeen = true;
-const dockShow = () => { $('#dock').hidden = heroSeen || view() !== 'home'; };
-const heroIO = new IntersectionObserver(([e]) => { heroSeen = e.isIntersecting; $('.hero').classList.toggle('still', !heroSeen); dockShow(); });
-heroIO.observe($('.hero'));
+/* ---------- moving parts ---------- */
+const stepIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) stepShow($$('.st li').indexOf(e.target)); }), { rootMargin: '-50% 0px -50% 0px' });
+$$('.st li').forEach(e => stepIO.observe(e));
+const slide = n => $('#gal').scrollBy({ left: n * $('#gal').clientWidth * .7, behavior: calm.matches ? 'auto' : 'smooth' });
 
 /* ---------- start ---------- */
 if (self !== top) $('#s-dl').hidden = true; // downloads are blocked when the page is shown inside another one

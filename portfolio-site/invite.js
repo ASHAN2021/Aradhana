@@ -46,9 +46,10 @@ function inviteHTML(ds, d, l, o) {
   </div></div>`;
 }
 function envelopeHTML(ds, d, l, guest) {
-  return `<div class="env" lang="${l}" style="${vars(ds)}"><div class="ew"><p>${INV[l].for}</p><p class="who">${esc(guest)}</p>
-    <div class="en"><div class="back"></div><div class="letter">${cover(ds, d, l)}</div><div class="front"></div><div class="flap"></div>
-    <button type="button" class="seal" aria-label="${INV[l].tap}">${esc([...d.a][0] || '')}<i>&amp;</i>${esc([...d.b][0] || '')}</button></div><p>${INV[l].tap}</p></div></div>`;
+  const petals = (n, p, o) => many(n, i => `<path opacity="${o}" transform="rotate(${i * 360 / n})" d="${p}"/>`);
+  return `<div class="env" lang="${l}" style="${vars(ds)}"><div class="e-bot"></div><div class="e-top"></div>
+    <button type="button" class="seal" aria-label="${INV[l].tap}"><svg viewBox="-100 -100 200 200" fill="currentColor" aria-hidden="true">${petals(16, 'M0-98c17 14 17 34 0 50-17-16-17-36 0-50', 1)}<circle r="72"/><g fill="none" stroke="var(--bg)" stroke-width="2"><circle r="66"/><circle r="46"/></g><g fill="var(--bg)">${petals(24, 'M0-63c5 5 5 9 0 14-5-5-5-9 0-14', .8)}</g></svg><span>${esc([...d.a][0] || '')}<i>&amp;</i>${esc([...d.b][0] || '')}</span></button>
+    <div class="e-txt"><p>${INV[l].for}</p><p class="who">${esc(guest)}</p><p class="tap">${INV[l].tap}</p></div></div>`;
 }
 setInterval(() => document.querySelectorAll('[data-cd]').forEach(el => {
   if (!el.offsetParent) return;
