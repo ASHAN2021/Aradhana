@@ -37,14 +37,47 @@ const PLAN_F = {
   custom: [['f_all', 'Everything in “One event”'], ['f_new', 'A new design drawn only for you'], ['f_story', 'Your colours, flowers and theme']]
 };
 const texts = $$('[data-t]').map(e => [e, e.dataset.t, e.textContent]);
-function heroDraw() {
-  const i = DESIGNS.findIndex(d => d.id === S.ds), n = DESIGNS.length, L = DESIGNS[(i + n - 1) % n], R = DESIGNS[(i + 1) % n];
-  $('#h-m').innerHTML = cover(design(S.ds), D(S.ds), S.lang); $('#h-l').innerHTML = cover(L, D(L.id), S.lang); $('#h-r').innerHTML = cover(R, D(R.id), S.lang);
+// The page takes its colours from the chosen design
+const lum = c => { const v = c.replace(/^#(.)(.)(.)$/, '#$1$1$2$2$3$3').match(/\w\w/g).map(x => parseInt(x, 16) / 255).map(x => x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+const WEAR = { oonjal: '#b3124d' }; // a stronger accent for the site than the one inside the invitation
+function wear(p, id) {
+  let acc = WEAR[id] || p.acc; const light = lum(acc) > .28, on = light ? '#1b0710' : '#ffffff';
+  while (!light && contrast(acc, on) < 4.6) acc = '#' + acc.match(/\w\w/g).map(x => Math.round(parseInt(x, 16) * .95).toString(16).padStart(2, '0')).join('');
+  $('#h-seal').classList.toggle('gold', !light);
+  for (const [k, v] of Object.entries({ ds: p.soft, db: p.bg, di: p.ink, da: acc, do: on })) document.documentElement.style.setProperty('--' + k, v);
 }
+// Rings of a moonstone (sandakada pahana), the carved step at old Sri Lankan doorways
+const ring = (n, f) => many(n, i => `<g transform="rotate(${i * 360 / n})">${f(i)}</g>`);
+const MOON = `<svg viewBox="-500 -500 1000 1000" fill="currentColor"><g opacity=".2">${ring(48, () => '<path d="M0-496c18 22 20 40 0 62-20-22-18-40 0-62"/>')}</g><g fill="none" stroke="currentColor" stroke-width="3" opacity=".34"><circle r="426"/><circle r="416"/><circle r="318"/><circle r="308"/><circle r="206"/>${ring(20, () => '<path stroke-width="4" d="M-56-352C-30-404 26-404 34-370c4 24-28 30-32 8M-56-352c22 18 46 18 58 2"/>')}</g><g opacity=".22">${ring(24, () => '<path d="M0-300c36 26 34 62 0 88-34-26-36-62 0-88"/>')}</g><g opacity=".26">${ring(12, () => '<path d="M0-196c46 50 40 104 0 150-40-46-46-100 0-150"/>')}</g></svg>`;
+const initials = d => `${esc([...d.a][0] || '')}<i>&amp;</i>${esc([...d.b][0] || '')}`;
+let worn = '';
+function heroDraw() {
+  const ds = design(S.ds), d = D(S.ds); wear(ds.pal, S.ds);
+  $('#h-m').innerHTML = cover(ds, d, S.lang); $('#h-m').dataset.card = S.ds; $('#h-seal').innerHTML = initials(d);
+  $('#e-names').style.fontFamily = `${ds.font},'Abhaya Libre','Noto Sans Tamil',serif`; $('#e-names').textContent = `${d.a} & ${d.b}`;
+  if (worn !== S.ds) { worn = S.ds; const p = $('#h-post'); p.classList.remove('rise'); void p.offsetWidth; p.classList.add('rise'); }
+  storyDraw(ds, d);
+}
+// What one guest sees, step by step, in the chosen design
+function storyDraw(ds, d) {
+  const l = S.lang, who = 'Nimal & family', T = INV[l], v = vars(ds);
+  const screens = [
+    `<div class="chat"><div class="ch"><b>${esc(d.a)} &amp; ${esc(d.b)}</b></div><div class="bub"><div class="bc">${cover(ds, d, l)}</div><p>Dear Nimal &amp; family, please open your invitation</p><u>your-link/nimal</u></div></div>`,
+    envelopeHTML(ds, d, l, who),
+    `<div class="tri" style="${v}">${['si', 'en', 'ta'].map(k => `<div lang="${k}"><p>${INV[k].inv}</p><b>${esc(fmtDate(d, k))}</b><p>${esc(fmtTime(d.time, k))}</p></div>`).join('')}</div>`,
+    `<div class="inv" lang="${l}" style="${v}"><section><h3>${T.rsvp}</h3><div class="rs">${rsvpHTML(l, { ans: 'yes', n: 4, meal: 0, wish: '' }, 4)}</div></section></div>`,
+    `<div class="gl"><div class="big"><div><b>${S.guests.filter(g => g.ans === 'yes').reduce((s, g) => s + g.n, 0)}</b>people coming</div></div>${S.guests.slice(0, 7).map(g => `<div class="gr"><span>${esc(g.name)}</span><b class="${g.ans}">${ANS[g.ans]}</b></div>`).join('')}</div>`
+  ].map(x => `<div class="scr" inert>${x}</div>`);
+  $('#st-phone').innerHTML = screens.join(''); $$('.story .ph').forEach((e, i) => e.innerHTML = `<div class="phone">${screens[i]}</div>`); stepShow(step);
+}
+let step = 0;
+function stepShow(i) { step = i; [...$('#st-phone').children].forEach((e, k) => e.classList.toggle('on', k === i)); $$('.story li').forEach((e, k) => e.classList.toggle('on', k === i)); }
 const swatches = el => el.innerHTML = DESIGNS.map(d => `<button type="button" data-ds="${d.id}" aria-label="${d.name}" title="${d.name}" aria-pressed="${d.id === S.ds}">${cover(d, D(d.id))}</button>`).join('');
+const OWN = [[300, 70, -150, 1.5], [340, 170, -190, 1.3], [210, 30, -100, 1.3], [50, 590, 30, 1.6], [140, 640, 70, 1.4], [20, 500, 0, 1.3]].map((l, i) => leaf(...l, i % 2 ? '#8c0b3a' : '#9d0f43', '#d8447a')).join('') + araliya(292, 88, 1.5, 10, '#fff3d6') + araliya(200, 44, .9, 40, '#fff3d6') + araliya(70, 560, 1.6, 30, '#fff3d6') + araliya(166, 606, 1, 0, '#fff3d6');
 function galDraw() {
   $('#filters').innerHTML = [['all', 'All'], ['poruwa', 'Poruwa'], ['hindu', 'Hindu'], ['church', 'Church'], ['nikah', 'Nikah'], ['modern', 'Modern'], ['reception', 'Reception']].map(([k, e]) => `<button data-filter="${k}" aria-pressed="${filter === k}">${t(k, e)}</button>`).join('');
-  $('#gal').innerHTML = DESIGNS.filter(d => filter === 'all' || d.kind === filter).map(d => `<article><button class="cv" data-open="${d.id}" aria-label="Open ${d.name}">${cover(d, D(d.id), S.lang)}</button><h3>${d.name}</h3>${S.lang === 'en' ? `<p>${d.text}</p>` : `<p>${t(d.kind)}</p>`}<div class="lk"><button data-open="${d.id}">${t('sample', 'Open sample')}</button><a href="#create" data-ds="${d.id}">${t('use', 'Use this design')}</a></div></article>`).join('');
+  $('#gal').innerHTML = DESIGNS.filter(d => filter === 'all' || d.kind === filter).map(d => `<article><button class="cv" data-open="${d.id}" aria-label="Open ${d.name}">${cover(d, D(d.id), S.lang)}</button><h3>${d.name}</h3>${S.lang === 'en' ? `<p>${d.text}</p>` : `<p>${t(d.kind)}</p>`}<div class="lk"><button data-open="${d.id}">${t('sample', 'Open sample')}</button><a href="#create" data-ds="${d.id}">${t('use', 'Use this design')}</a></div></article>`).join('') + `<article class="own"><a href="#create" data-plan="custom"><svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${OWN}</svg><span><b>${t('plan_custom', 'Custom design')}</b>${t('f_new', 'A new design drawn only for you')}</span></a></article>`;
 }
 function siteLang() {
   document.documentElement.lang = S.lang;
@@ -173,18 +206,18 @@ $('#c-form').addEventListener('submit', e => { e.preventDefault(); if (S.step < 
 const view = () => { const h = location.hash.slice(1); return $(`[data-view="${h}"]`) ? h : 'home'; };
 function route(first) {
   const v = view(), h = location.hash.slice(1); $$('[data-view]').forEach(e => e.hidden = e.dataset.view !== v);
-  refresh(); const el = v === 'home' && h && document.getElementById(h);
+  dockShow(); refresh(); const el = v === 'home' && h && document.getElementById(h);
   if (el && h !== 'home') el.scrollIntoView(); else if (!first || h) scrollTo({ top: 0, behavior: 'instant' });
 }
 function refresh() {
   const v = view(); $$('[data-d]').forEach(e => { if (e !== document.activeElement) e.value = S.d[e.dataset.d] ?? (e.id.startsWith('c-') ? '' : e.type === 'date' ? D(S.ds).date : D(S.ds)[e.dataset.d]); });
-  if (v === 'home') { heroDraw(); galDraw(); swatches($('#h-sw')); $('#how-c').innerHTML = cover(design('hantana'), D('hantana')); $('#tool-c').innerHTML = cover(design('galle'), D('galle')); }
+  if (v === 'home') { heroDraw(); galDraw(); swatches($('#h-sw')); $('#tool-c').innerHTML = cover(design('galle'), D('galle')); }
   if (v === 'create') { makerDraw(); prevDraw(); } if (v === 'save-the-date') { swatches($('#s-sw')); cardDraw(); } if (v === 'checklist') checkDraw(); guestDraw();
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button,a'); if (!b) return; const x = b.dataset;
   if (x.lang) { S.lang = x.lang; S.plang = x.lang; save(); siteLang(); refresh(); }
-  if (x.ds) { S.ds = x.ds; save(); if (b.tagName === 'BUTTON') { refresh(); $(`[data-view="${view()}"] [data-ds="${x.ds}"]`)?.focus(); } }
+  if (x.ds) { S.ds = x.ds; save(); if (b.tagName === 'BUTTON') { refresh(); $(`[data-view="${view()}"] [data-ds="${x.ds}"]`)?.focus({ preventScroll: true }); } }
   if (x.plan) { S.plan = x.plan; save(); }
   if (x.filter) { filter = x.filter; galDraw(); $(`[data-filter="${filter}"]`).focus(); }
   if (x.open !== undefined) openInvite(x.open, x.guest);
@@ -223,6 +256,17 @@ document.addEventListener('change', async e => {
   try { const im = await createImageBitmap(e.target.files[0]), k = Math.min(1, 800 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); S.d.photo = c.toDataURL('image/jpeg', .8); save(); makerDraw(); prevDraw(); }
   catch { toast('That picture could not be opened. Try a JPG or PNG.'); }
 });
+
+/* ---------- scenery ---------- */
+$('#h-moon').innerHTML = $('#e-moon').innerHTML = MOON;
+$('#h-pet').innerHTML = many(9, i => `<svg viewBox="-60 -60 120 120" style="left:${48 + (i * 37) % 50}%;width:${20 + i % 3 * 9}px;animation-duration:${15 + i % 4 * 4}s;animation-delay:-${i * 3.7}s">${araliya(0, 0, 1, i * 25)}</svg>`);
+$('#made-art').innerHTML = `<svg viewBox="0 0 520 320">${[[120, 250, -70, 1.5], [180, 260, -30, 1.7], [330, 270, 20, 1.8], [420, 230, 60, 1.6], [260, 280, -4, 1.7]].map((l, i) => leaf(...l, i % 2 ? '#2f6b4d' : '#3f8560', '#a9cdb2')).join('')}${araliya(150, 240, 1.4, 12)}${araliya(270, 200, 1.9, 40)}${araliya(400, 235, 1.5, 70)}${araliya(330, 300, 1.2, 20)}${araliya(210, 300, 1.1, 0)}</svg>`;
+const storyIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) stepShow($$('.story li').indexOf(e.target)); }), { rootMargin: '-50% 0px -50% 0px' });
+$$('.story li').forEach(e => storyIO.observe(e));
+let heroSeen = true;
+const dockShow = () => { $('#dock').hidden = heroSeen || view() !== 'home'; };
+const heroIO = new IntersectionObserver(([e]) => { heroSeen = e.isIntersecting; $('.hero').classList.toggle('still', !heroSeen); dockShow(); });
+heroIO.observe($('.hero'));
 
 /* ---------- start ---------- */
 if (self !== top) $('#s-dl').hidden = true; // downloads are blocked when the page is shown inside another one

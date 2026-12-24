@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Aradhana wedding invitations</title>
-<meta name="claude:search" content="Marketing and portfolio website for Aradhana, a Sri Lankan digital wedding invitation business. Visitors type two names to see a live invitation, browse fourteen illustrated designs, open full samples with music and replies, try a guest list dashboard, compare prices and order on WhatsApp. Crimson and yellow, in English, Sinhala and Tamil. Similar to an online invitation maker or landing page.">
+<meta name="claude:search" content="Marketing and portfolio website for Aradhana, a Sri Lankan digital wedding invitation business. Visitors type two names to see a live invitation, browse fourteen illustrated designs, open full samples with music and replies, try a guest list dashboard, compare prices and order on WhatsApp. The page takes on the colours of the chosen design, in English, Sinhala and Tamil. Similar to an online invitation maker or landing page.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Digital wedding invitations for Sri Lanka in Sinhala, Tamil and English. Personal WhatsApp links for every guest, with replies and head counts in one place.">
 <meta property="og:title" content="Aradhana: wedding invitations your guests open on WhatsApp"><meta property="og:description" content="Fourteen designs in Sinhala, Tamil and English, with guest replies in one place."><meta property="og:type" content="website">
@@ -10,45 +10,47 @@
 <link rel="stylesheet" href="style.css"></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="draft" id="draft" hidden>Draft site: the business name, prices and WhatsApp number are samples. Change them in config.js.</div>
-<header><a class="logo" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 8h26v18H3z" fill="currentColor"/><path d="M3 8l13 11L29 8" fill="none" stroke="#b3124d" stroke-width="2"/><circle cx="16" cy="18" r="5" fill="#f7bd2b"/></svg><span data-brand></span></a>
+<header><a class="logo" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 8h26v18H3z" fill="currentColor"/><path d="M3 8l13 11L29 8" fill="none" stroke="var(--ds)" stroke-width="2"/><circle cx="16" cy="18" r="5" fill="var(--da)"/></svg><span data-brand></span></a>
 <nav aria-label="Main"><a href="#designs" data-t="navDesigns">Designs</a><a href="#features" data-t="navGet">What you get</a><a href="#pricing" data-t="navPrice">Pricing</a><a href="#faq" data-t="navFaq">Questions</a><a id="signin" hidden data-t="signIn">Sign in</a></nav>
 <div class="langs" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="si">සිං</button><button data-lang="ta">த</button></div>
 <a class="btn y" href="#create" data-t="start">Make your invitation</a></header>
 <main id="main">
 
 <div class="view" data-view="home">
-<section class="hero band" id="home"><div class="wrap">
+<section class="hero" id="home"><div class="moon" id="h-moon" aria-hidden="true"></div><div class="petals" id="h-pet" aria-hidden="true"></div><div class="wrap">
  <div class="hl"><h1 data-t="h1">Wedding invitations your guests open on WhatsApp</h1>
  <p class="lead" data-t="lead">Type your names and pick a design. Every guest gets a link with their own name on it, and tells you right there if they are coming.</p>
- <div class="two"><label><span data-t="name1">First name</span><input id="h-a" data-d="a" maxlength="24" autocomplete="off"></label><label><span data-t="name2">Second name</span><input id="h-b" data-d="b" maxlength="24" autocomplete="off"></label></div>
- <div class="sw" id="h-sw" role="group" aria-label="Designs"></div>
+ <div class="names"><label><span data-t="name1">First name</span><input id="h-a" data-d="a" maxlength="24" autocomplete="off"></label><i aria-hidden="true">&amp;</i><label><span data-t="name2">Second name</span><input id="h-b" data-d="b" maxlength="24" autocomplete="off"></label></div>
  <div class="row"><button class="btn y" data-open="" data-t="open">Open this invitation</button><a class="btn o" href="#create" data-t="order">Order this one</a></div>
  <p class="note" id="h-note"></p></div>
- <div class="stage"><div class="phone back l"><div class="scr" id="h-l"></div></div><div class="phone back r"><div class="scr" id="h-r"></div></div><button class="phone main" data-open="" aria-label="Open this invitation"><div class="scr" id="h-m"></div></button></div>
-</div></section>
+ <button class="post" id="h-post" data-open="" aria-label="Open this invitation"><span class="p-flap"></span><span class="p-back"></span><span class="p-card" id="h-m"></span><span class="p-front"></span><span class="p-seal" id="h-seal"></span></button>
+</div><div class="shelf"><div class="sw" id="h-sw" role="group" aria-label="Designs"></div></div></section>
+<div class="vela" aria-hidden="true"></div>
 
 <section class="band" id="designs"><div class="wrap"><h2 data-t="designsH">Fourteen designs for the way you marry</h2><p class="lead" data-t="designsP">Open any one to see exactly what a guest sees.</p>
 <div class="chips" id="filters" role="group" aria-label="Filter designs"></div><div class="gal" id="gal"></div></div></section>
 
-<section class="band pink"><div class="wrap"><h2 data-t="howH">From this page to your guests’ replies</h2><div class="how">
- <div><div class="pic p1"><i></i><i></i><i></i><i></i><b></b></div><h3 data-t="how1">You send the details</h3><p data-t="how1p">Choose a design, fill in the day, and send it to us on WhatsApp.</p></div>
- <div><div class="pic p2"><div class="bub"><div class="bc" id="how-c"></div><p>Dear Nimal &amp; family, please open your invitation</p><u>your-link/nimal</u></div></div><h3 data-t="how2">Guests get their own link</h3><p data-t="how2p">Every family gets an invitation with their name. You send each one with a tap.</p></div>
- <div><div class="pic p3"><div><span>Nimal &amp; family</span><b>4 coming</b></div><div><span>Aunty Kumari</span><b>2 coming</b></div><div><span>Fathima</span><b class="w">Opened</b></div></div><h3 data-t="how3">Replies come to one place</h3><p data-t="how3p">See how many are coming and what they will eat, as each reply arrives.</p></div>
-</div></div></section>
+<section class="band crim story" id="features"><div class="wrap"><h2 data-t="howH">From this page to your guests’ replies</h2>
+<div class="st"><ol>
+ <li><div class="ph"></div><div><h3 data-t="how2">Guests get their own link</h3><p data-t="how2p">Every family gets an invitation with their name. You send each one with a tap.</p></div></li>
+ <li><div class="ph"></div><div><h3 data-t="g3">An envelope that opens, with music</h3><p data-t="g3p">They tap the seal, the envelope opens and the music begins.</p></div></li>
+ <li><div class="ph"></div><div><h3 data-t="g2">Three languages</h3><p data-t="g2p">Guests switch between Sinhala, Tamil and English with a tap.</p></div></li>
+ <li><div class="ph"></div><div><h3 data-t="g5">Meals and wishes</h3><p data-t="g5p">Meal choices are counted for the caterer. Wishes are kept for you.</p></div></li>
+ <li><div class="ph"></div><div><h3 data-t="how3">Replies come to one place</h3><p data-t="how3p">See how many are coming and what they will eat, as each reply arrives.</p></div></li>
+</ol><div class="stick" aria-hidden="true"><div class="phone" id="st-phone"></div></div></div></div></section>
+<div class="vela" aria-hidden="true"></div>
 
-<section class="band" id="features"><div class="wrap feat"><div><h2 data-t="getH">Know who is coming without calling anyone</h2><p class="lead" data-t="getP">Your own page shows every reply, so you can give the hotel a real number.</p><div id="mini"></div><a class="btn" href="#dashboard" data-t="tryDash">Try the guest list</a></div>
+<section class="band"><div class="wrap feat"><div><h2 data-t="getH">Know who is coming without calling anyone</h2><p class="lead" data-t="getP">Your own page shows every reply, so you can give the hotel a real number.</p><a class="btn" href="#dashboard" data-t="tryDash">Try the guest list</a></div>
+<div id="mini"></div>
 <dl>
  <div><dt data-t="g1">A link with their name</dt><dd data-t="g1p">One invitation, shown to each guest with their own name and seats.</dd></div>
- <div><dt data-t="g2">Three languages</dt><dd data-t="g2p">Guests switch between Sinhala, Tamil and English with a tap.</dd></div>
- <div><dt data-t="g3">An envelope that opens, with music</dt><dd data-t="g3p">They tap the seal, the envelope opens and the music begins.</dd></div>
  <div><dt data-t="g4">Map and calendar</dt><dd data-t="g4p">Directions to the hall, and the date added to Google Calendar.</dd></div>
- <div><dt data-t="g5">Meals and wishes</dt><dd data-t="g5p">Meal choices are counted for the caterer. Wishes are kept for you.</dd></div>
  <div><dt data-t="g6">Change it any time</dt><dd data-t="g6p">If a time moves, the same link shows the new details.</dd></div>
 </dl></div></section>
 
 <section class="band" id="weddings" hidden><div class="wrap"><h2 data-t="worksH">Weddings we have made invitations for</h2><div class="works" id="works"></div></div></section>
 
-<section class="band yel"><div class="wrap made"><div><h2 data-t="madeH">No time? We will make it for you</h2><p class="lead" data-t="madeP">Send a few basics. We choose a design and send you a draft. Pay only if you like it.</p></div><a class="btn" href="#made-for-you" data-t="madeB">Send the basics</a></div></section>
+<section class="band yel"><div class="bloom" id="made-art" aria-hidden="true"></div><div class="wrap made"><div><h2 data-t="madeH">No time? We will make it for you</h2><p class="lead" data-t="madeP">Send a few basics. We choose a design and send you a draft. Pay only if you like it.</p></div><a class="btn" href="#made-for-you" data-t="madeB">Send the basics</a></div></section>
 
 <section class="band" id="pricing"><div class="wrap"><h2 data-t="priceH">Pay once</h2><p class="lead" data-t="priceP">No monthly fee, and no limit on guests.</p><div class="plans" id="plans"></div></div></section>
 
@@ -67,7 +69,7 @@
  <details><summary data-t="q7">Who can see our guests’ phone numbers?</summary><p data-t="a7">You, any helpers you add, and us as the people running the system. You can ask us to delete them afterwards.</p></details>
 </div></div></section>
 
-<section class="band crim end"><div class="wrap"><h2 data-t="endH">Start with your two names</h2><div class="row"><a class="btn y" href="#create" data-t="endB">Make your invitation</a><a class="btn o" data-wa="Hello, I have a question about a wedding invitation." data-t="ask">Ask on WhatsApp</a></div></div></section>
+<section class="band end"><div class="moon" id="e-moon" aria-hidden="true"></div><div class="wrap"><p class="en-names" id="e-names" aria-hidden="true"></p><h2 data-t="endH">Start with your two names</h2><div class="row"><a class="btn y" href="#create" data-t="endB">Make your invitation</a><a class="btn o" data-wa="Hello, I have a question about a wedding invitation." data-t="ask">Ask on WhatsApp</a></div></div></section>
 </div>
 
 <div class="view" data-view="create" hidden><section class="band"><div class="wrap maker"><div><h1 id="c-h">Make your invitation</h1><div class="steps" id="c-steps"></div><form id="c-form" novalidate></form></div><aside><div class="phone"><div class="scr scroll-y" id="c-prev" tabindex="0" aria-label="Live preview"></div></div><div class="langs dark" role="group" aria-label="Preview language"><button data-plang="en">English</button><button data-plang="si">සිංහල</button><button data-plang="ta">தமிழ்</button></div></aside></div></section></div>
@@ -98,6 +100,8 @@
  <h3>Other services</h3><p>WhatsApp, Google Maps, Google Calendar and Google Fonts have their own privacy policies, which apply when you use them.</p></div></section></div>
 </main>
 <footer class="band"><div class="wrap"><div><b class="logo" data-brand></b><p id="f-contact"></p></div><nav aria-label="Footer"><a href="#designs" data-t="navDesigns">Designs</a><a href="#pricing" data-t="navPrice">Pricing</a><a href="#dashboard" data-t="tryDash">Try the guest list</a><a href="#save-the-date" data-t="saveH">Save the date card</a><a href="#checklist" data-t="checkH">Wedding checklist</a><a href="#privacy" data-t="privacy">Privacy</a></nav><p id="f-c"></p></div></footer>
+
+<div class="dock" id="dock" hidden><a class="btn y" href="#create" data-t="start">Make your invitation</a><a class="btn o" data-wa="Hello, I have a question about a wedding invitation.">WhatsApp</a></div>
 
 <dialog id="dlg" aria-label="Sample invitation"><div class="dbar"><div class="langs"><button data-ilang="en">EN</button><button data-ilang="si">සිං</button><button data-ilang="ta">த</button></div><button id="d-music" aria-pressed="false">Music off</button><button id="d-use">Use this design</button><button id="d-x" aria-label="Close">✕</button></div><div class="dscr" id="d-scr"></div></dialog>
 <script src="config.js"></script><script src="designs.js"></script><script src="designs-couples.js"></script><script src="lang.js"></script><script src="invite.js"></script><script src="app.js"></script>
