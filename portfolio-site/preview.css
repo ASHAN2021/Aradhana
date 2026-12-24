@@ -1,0 +1,25 @@
+/* The sample page: a phone on a stage. On a real phone the invitation fills the screen. */
+.stage{height:100dvh;overflow:hidden;background:#14070c;color:#fff;display:flex;flex-direction:column}
+.bk{position:fixed;inset:-60px;z-index:-1;background:center/cover;filter:blur(34px) saturate(1.15) brightness(.5);transition:background-image .5s}
+.pbar{position:relative;flex:none;display:flex;align-items:center;gap:8px;padding:8px max(3vw,12px);background:#0000;border:0;backdrop-filter:none;color:#fff}
+.pback{display:flex;align-items:center;gap:6px;min-height:44px;padding-right:10px;text-decoration:none;font-weight:600;font-size:15px}.pbar svg,.gl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pbrand{position:absolute;left:50%;translate:-50% 0;font:800 24px/1 var(--hd)}.pbar .langs{margin-left:auto}.stage .langs button[aria-pressed=true]{background:#fff;color:#2c0d1a}
+.pic{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:#ffffff1f;color:#fff}.pic[aria-pressed=true] .off{display:none}.pbar .puse{display:none}
+.pmain{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(24px,5vw,90px);align-items:center;padding:0 max(4vw,20px) 22px}
+.pmain .phone{height:min(100%,900px);aspect-ratio:9.35/19.6;padding:9px;border-radius:46px;box-shadow:inset 0 0 0 1.5px #c9b9be,inset 0 0 0 4px #1a1114,0 40px 90px #000a}.pmain .scr{border-radius:38px;isolation:isolate}
+.dscr{position:absolute;inset:0;color:var(--ink);scrollbar-width:none}.pmain .drift{inset:0}
+.pinfo{justify-self:end;width:min(100%,400px)}.pinfo h1{font-size:clamp(38px,4.2vw,62px)}.pinfo p{margin-top:14px;font-size:18px;color:#fffd}.pinfo .phint{font-size:16px;color:#fffb}
+.stage .btn{background:#fff;border-color:#fff;color:#2c0d1a}.stage .btn.gl{background:#ffffff1a;border-color:#ffffff66;color:#fff;gap:8px}
+.pshare{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:20px}.pshare>*{border:0;background:none;padding:9px 0;color:#fffd;font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#fff6}
+.pmore{justify-self:start;width:min(100%,330px);max-height:100%;display:flex;flex-direction:column;min-height:0}.pmore h2{font-size:17px;letter-spacing:0;line-height:1.3;margin-bottom:12px}
+#p-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px;overflow-y:auto;padding:4px;scrollbar-width:none}#p-list button{border:0;padding:0;background:none;color:#fffd;font-size:14px}#p-list span:first-child{display:block;aspect-ratio:9/15;border-radius:10px;overflow:hidden;margin-bottom:6px;box-shadow:0 8px 18px #0006;transition:transform .25s}
+#p-list button:hover>span:first-child{transform:translateY(-4px)}#p-list button[aria-pressed=true]{color:#fff;font-weight:700}#p-list button[aria-pressed=true]>span:first-child{outline:3px solid #fff;outline-offset:2px}#p-list .ct span{display:none}
+:lang(si) .pinfo p,:lang(ta) .pinfo p{font-size:16px}
+@media(max-width:1080px){.pmain{grid-template-columns:auto minmax(0,1fr);gap:40px;justify-content:center}.pmain .phone{grid-row:1/3}.pinfo{justify-self:start;align-self:end}.pmore{align-self:start;width:100%}#p-list{display:flex;overflow-x:auto}#p-list button{flex:0 0 74px}}
+@media(max-width:760px){.pbar{background:#14070c;padding:6px 8px}.pbrand,.pinfo,.pmore{display:none}.pback span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.pback{min-width:44px;justify-content:center;padding:0}.pbar .langs{margin:0 auto 0 0}.pbar .puse{display:inline-flex;min-height:44px;padding:8px 16px;font-size:15px}
+ .pmain{display:block;padding:0}.pmain .phone{height:100%;width:100%;aspect-ratio:auto;padding:0;border-radius:0;box-shadow:none}.pmain .phone::before,.pmain .phone::after{display:none}.pmain .scr{border-radius:0}}
+/* text on the envelope follows the size of the phone */
+.dscr{container-type:inline-size}.stage .env .e-txt p{font-size:min(16px,4.4cqw)}.stage .env .e-txt .who{font-size:min(25px,6.4cqw)}.stage .env>.tap{font-size:min(15px,4.2cqw)}.pinfo p{text-wrap:pretty}
+.bk::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--sa) 62%,#14070c),color-mix(in srgb,var(--sa) 22%,#14070c) 75%);opacity:.78}
+.stage .env[lang=si]>.tap,.stage .env[lang=ta]>.tap{font-size:min(14px,3.6cqw);bottom:15%;left:26%;right:26%;text-wrap:balance}
+@media(max-width:760px){.pbar{gap:4px}.pbar .langs button{min-width:34px}.pbar .puse{white-space:nowrap}:lang(ta) .pbar .puse{font-size:12.5px;padding-inline:12px}}

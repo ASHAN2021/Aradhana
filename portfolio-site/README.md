@@ -6,9 +6,10 @@ Plain HTML, CSS and JavaScript. No build step and no server.
 2. Open `index.html` in a browser to check it.
 3. Upload this folder to Vercel, Netlify or any web host. On Vercel: Add New > Project, or run `npx vercel` in this folder.
 
-- `designs.js` (8 designs) and `designs-couples.js` (6 designs with illustrated couples) and `designs-royal.js` (five 3D designs): colours, fonts and scenes. Copy these into your invitation system so customers get what they chose.
-- `assets/`: one folder of 3D pictures for each 3D design (frame, envelope flaps, ribbon, seal). Copy these with the designs.
+- `designs.js` (nine 3D designs): colours, fonts and where the names sit. Copy this and `assets/` into your invitation system so customers get what they chose.
+- `assets/`: one folder of 3D pictures for each design (frame, envelope flaps, ribbon, seal).
 - `lang.js`: Sinhala and Tamil text. English lives in `index.html`.
-- `invite.js`: the sample invitation. `app.js`: gallery, order steps, dashboard demo and tools.
+- `invite.js`: draws the invitation. `app.js`: the main page. `state.js`: saved details, shared by both pages.
+- `preview.html`, `preview.js`, `preview.css`: the sample invitation, which opens in its own tab. A link can carry a design, a language and names: `preview.html#d=kirula&l=si&a=Dilini&b=Isuru`.
 
 The guest dashboard is a demonstration with sample names, kept only in the visitor's browser. Orders arrive as WhatsApp messages.

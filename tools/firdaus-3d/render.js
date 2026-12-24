@@ -1,4 +1,4 @@
-// node render.js firdaus | poruwa | kovil | church | beach   Renders every picture into out/<theme>/. s = scene, n = lighting passes (more is smoother), w = width, sh = shadow, q = quality
+// node render.js firdaus | poruwa | kovil | church | beach | sithumina | swarna | kirula | esala   Renders every picture into out/<theme>/. s = scene, n = lighting passes (more is smoother), w = width, sh = shadow, q = quality
 const { spawnSync } = require('child_process'), fs = require('fs'), theme = process.argv[2] || 'firdaus', dir = 'out/' + theme;
 fs.mkdirSync(dir, { recursive: true });
 const jobs = [
