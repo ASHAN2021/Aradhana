@@ -301,8 +301,22 @@ Object.assign(SCENES,{
   for(const X of[-3.0,1.75,3.05]){add(new T.CylinderGeometry(.03,.03,2.6,8),mat.gold,[X,-9.7,.1]);flame(X,-8.2,.2,1);glow(X,-8.2,1,1.5,.5)}
   sd=52;for(const k of[1,-1]){for(const [X,Y,q,c]of[[5.1,-6.8,.62,0],[4.4,-7.05,.48,1],[5.35,-7.5,.5,2],[3.85,-7.2,.34,2]])mari(k*X,Y,2.0,q,c)}}
 });
+/* ---- art for the inner pages: a wall, two heads and a foot, so a page fits any screen shape ---- */
+const WALL={firdaus:['#fffaf0','#f3ecd6','#ccd4b4'],poruwa:['#861730','#5a0c1c','#2c040c'],kovil:['#157681','#0b535c','#04272d'],church:['#ffffff','#f3efe6','#cfd9ea'],beach:['#fffaf2','#fdeada','#f6c9ae'],sithumina:['#fff6e0','#f7e3b8','#e2c48a'],swarna:['#fff3d4','#f5dfa8','#dcb466'],kirula:['#fff6e4','#f7e4c2','#e2bd86'],esala:['#fff3dc','#f9e2b8','#ebc88a']};
+const swag=(a,b,dip,m=mat.pearl,r=.085)=>{const c=QC([a[0],a[1],.6],[(a[0]+b[0])/2,(a[1]+b[1])/2-dip*2,.8],[b[0],b[1],.6]);dotsAt(c.getSpacedPoints(Math.round(c.getLength()/(r*2.1))).map(p=>[p.x,p.y,p.z]),r,m,root)};
+const moved=(fn,x,y,z,k)=>{const n=root.children.length;fn();const g=new T.Group();root.children.slice(n).forEach(o=>g.add(o));g.position.set(x,y,z);g.scale.setScalar(k);root.add(g)};
+const drop=(x,y,l,m=mat.pearl)=>{dotsAt([...Array(Math.round(l/.19))].map((_,i)=>[x,y-i*.19,.6]),.085,m,root);add(new T.ConeGeometry(.12,.4,12),mat.gold,[x,y-l-.12,.6]);add(bead,mat.gold,[x,y-l-.38,.6],[0,0,0],.1)};
+const PAGES={
+ wall(){H=23.16;alpha=false;wallOf(WALL[TH],4)},
+ heada(){H=7.2;sd=14;for(const k of[1,-1]){spray(k*4.6,1.6,.2,k*2.85,3.6,10,.95);spray(k*3.2,3.0,.2,k*1.5,3.2,10,.9);spray(k*4.4,2.2,.1,k*2.2,2.8,8,.85);swag([k*4.7,2.4],[k*.4,3.1],.85);swag([k*4.9,1.4],[k*.4,3.0],1.35,mat.gold,.06);
+  rose(k*4.45,2.75,1.2,1.62,k>0?0:2,.2,k*-.2);rose(k*2.75,3.3,1,1.05,1,.25,k*-.1);rose(k*5.05,.95,.9,.98,2,.1,k*-.25);rose(k*3.85,1.35,.9,.52,1);rose(k*5.2,-.25,.7,.55,0);drop(k*3.3,1.6,1.1);drop(k*4.35,.4,1.4)}moved(()=>bow(0),0,2.85,1,.46);rose(0,2.95,1.9,.5,1)},
+ headb(){H=7.2;sd=19;const P=[[4.35,-3.8],[4.35,-2.6],[4.35,-1.3],[4.25,-.6],[3.8,-.05],[3.2,.2],[2.85,.55],[2.5,1.0],[1.8,1.3],[1.05,1.6],[.45,2.1],[.12,2.6],[0,2.9]],F=[...P,...P.slice(0,-1).reverse().map(([x,y])=>[-x,y])];const sh=new T.Shape([[-5.4,-3.8],[-5.4,3.8],[5.4,3.8],[5.4,-3.8]].map(p=>new T.Vector2(...p)));const c=new T.CatmullRomCurve3(F.map(p=>V(p[0],p[1],0)),false,'centripetal').getPoints(160);sh.holes.push(new T.Path(c.map(p=>new T.Vector2(p.x,p.y))));add(new T.ExtrudeGeometry(sh,{depth:.3,bevelEnabled:false}),M({color:TC.satin||(PO?'#7a1024':'#4d6b4c'),roughness:.6,bumpMap:damask([.21,.14]),bumpScale:6,envMapIntensity:.3}),[0,0,-.3]);
+  swept(F,.13,mat.gold,.1);dotsAt(new T.CatmullRomCurve3(F.map(p=>V(p[0]*.955,p[1]-.2,.05)),false,'centripetal').getSpacedPoints(110).map(p=>[p.x,p.y,p.z]),.055,mat.gold,root);drop(0,2.55,.7);for(const k of[1,-1]){spray(k*4.4,2.6,.4,k*1.75,3.2,10,.85);spray(k*4.9,1.6,.4,k*2.9,3.0,9,.85);rose(k*4.5,2.9,1.2,1.3,k>0?0:1,.2,k*-.2);rose(k*3.05,3.2,1,.78,2,.2,0);rose(k*5.05,1.45,1,.8,1,.1,k*-.2);rose(k*2.0,3.35,.9,.45,0);drop(k*2.45,.75,1.0);drop(k*3.45,-.0,1.7)}},
+ foot(){H=6.4;sd=27;for(const k of[1,-1]){spray(k*4.7,-1.6,.2,k*.12,3.7,11,1);spray(k*3.4,-2.2,.2,k*.55,3.0,9,.9);spray(k*2.2,-2.7,.2,k*1.25,2.7,9,.85);swag([k*3.6,-1.6],[0,-2.0],.55);swag([k*3.9,-1.4],[0,-1.9],.95,mat.gold,.06);
+  rose(k*4.3,-1.95,1.3,1.75,k>0?1:2,-.2,k*-.2);rose(k*2.45,-2.65,1.1,1.2,0,-.25,0);rose(k*5.15,-.35,.9,.85,2,-.1,k*-.25);rose(k*3.25,-1.35,1,.6,1);rose(k*1.2,-2.95,.9,.7,2,-.2,0)}const m=mat.gold;add(new T.TorusGeometry(.42,.09,12,40),m,[0,-2.05,1]);add(bead,mat.pearl,[0,-2.05,1],[0,0,0],[1,1,1]).scale.set(.32,.32,.2);drop(0,-2.5,.35)}
+};
 let ROSES2;
-const build={
+const build={...PAGES,
  bloom(){H=10.8;TC.flower==='lotus'?lotusF(0,0,0,4.6,-.3):TC.flower==='mari'?mari(0,0,0,4.7,0):PO||TC.flower==='arali'?add(araliGeo(5),mat.petal,[0,0,0],[.25,.25,.3],4.6):add(roseGeo(11),mat.petal,[0,0,0],[.2,-.2,.4],4.7)},
  frame(){if(PO)return poruwa();if(SCENES[TH])return SCENES[TH]();H=23.16;alpha=false;const wall=add(new T.PlaneGeometry(14,26,1,1),paperMat('#7d9776',[4.2,5.2]),[0,0,-.55]);
   const P=ARCH();const sh=new T.Shape(P.map(p=>new T.Vector2(p[0],p[1])));const pg=new T.ExtrudeGeometry(sh,{depth:.35,bevelEnabled:false});add(pg,M({color:'#f0ead6',roughness:.85,bumpMap:grain,bumpScale:.5,envMapIntensity:.25}),[0,0,-.5]);

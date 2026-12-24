@@ -31,21 +31,6 @@ function rsvpHTML(l, r, seats) {
     <label>${T.wish}<textarea data-f="wish" rows="2" maxlength="500">${esc(r.wish)}</textarea></label>
     <button type="button" class="ib go" data-r="send">${T.send}</button><p class="err" role="alert"></p>`;
 }
-function inviteHTML(ds, d, l, o) {
-  const T = INV[l], S = (h, b, c = '') => `<section class="${c}">${h ? `<h3>${h}</h3>` : ''}${b}</section>`;
-  return `<div class="inv r3" lang="${l}" style="${vars(ds)}">${cover(ds, d, l, 1)}<div class="body"><img class="gar" src="${ds.r3d}garland.webp" alt="">
-    ${ds.verse ? `<section class="verse"><p class="ayah" lang="ar" dir="rtl">${ds.verse[0]}</p><p lang="en">${ds.verse[1]}<br><small>${ds.verse[2]}</small></p></section>` : ''}
-    ${S('', `<p>${T.for}</p><p class="who">${esc(o.guest)}</p>`)}
-    ${S('', `${d.p1 || d.p2 ? `<p>${T.bless}</p><p class="par">${[d.p1, d.p2].filter(Boolean).map(esc).join(`<br>${T.and}<br>`)}</p>` : ''}<p class="nm">${esc(d.a)} &amp; ${esc(d.b)}</p><p>${T.inv}</p><p class="dt">${esc(fmtDate(d, l))}<br>${esc(fmtTime(d.time, l))}</p>`, 'soft')}
-    ${d.photo ? `<section><img src="${d.photo}" alt="${esc(d.a)} &amp; ${esc(d.b)}"></section>` : ''}
-    <section><div class="cd" data-cd="${+when(d) || 0}" data-today="${T.today}">${[T.days, T.hrs, T.min, T.sec].map(x => `<div><b>0</b><span>${x}</span></div>`).join('')}</div></section>
-    ${d.events.length ? S(T.day, `<ol>${byTime(d.events).map(e => `<li><time>${esc(fmtTime(e.t, l))}</time><span>${esc(evName(e.x, l))}</span></li>`).join('')}</ol>`, 'soft') : ''}
-    ${d.venue ? S(T.where, `<p class="par">${esc(d.venue)}</p><a class="ib" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(d.venue)}">${T.dir}</a>${d.date ? `<a class="ib" target="_blank" rel="noopener" href="${esc(calLink(d))}">${T.cal}</a>` : ''}`) : ''}
-    <section class="soft"><h3>${T.rsvp}</h3><div class="rs">${rsvpHTML(l, o.r, o.seats)}</div></section>
-    <img class="gar" src="${ds.r3d}garland.webp" alt="">
-    ${S('', `<p>${T.end}</p><p class="nm">${esc(d.a)} &amp; ${esc(d.b)}</p>`)}
-  </div></div>`;
-}
 function envelopeHTML(ds, d, l, guest) {
   const ini = `<span>${esc([...d.a][0] || '')}<i>&amp;</i>${esc([...d.b][0] || '')}</span>`, txt = `<div class="e-txt"><p>${INV[l].for}</p><p class="who">${esc(guest)}</p></div>`;
   return `<div class="env r3" lang="${l}" style="${vars(ds)}">${['l', 'r', 'b', 't'].map(k => `<div class="fl ${k}"><img src="${ds.r3d}flap-${k}.webp" alt=""></div>`).join('')}${txt}
@@ -85,8 +70,8 @@ function envReady(env) {
   const band = new Image(); band.src = cv.dataset.src.replace('bow.', 'band.');
   return Promise.all([bow, band, ...env.querySelectorAll('img')].map(i => i.decode().catch(() => 0))).then(() => { if (bow.naturalWidth) bowFrame(cv, bow, 0); env.classList.add('rdy'); });
 }
-function untie(env, ms = 850) {
+function untie(env, wait = 1150, ms = 1150) {
   const cv = env.querySelector('.bow3'), t0 = performance.now(); if (!env.bow?.naturalWidth) return;
-  const go = t => { const p = Math.min(1, Math.max(0, (t - t0 - 380) / ms)); bowFrame(cv, env.bow, Math.round(p * p * (3 - 2 * p) * 11)); if (p < 1 && cv.isConnected) requestAnimationFrame(go); };
+  const go = t => { const p = Math.min(1, Math.max(0, (t - t0 - wait) / ms)); bowFrame(cv, env.bow, Math.round(p * p * (3 - 2 * p) * 11)); if (p < 1 && cv.isConnected) requestAnimationFrame(go); };
   requestAnimationFrame(go);
 }

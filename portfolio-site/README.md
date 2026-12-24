@@ -10,6 +10,7 @@ Plain HTML, CSS and JavaScript. No build step and no server.
 - `assets/`: one folder of 3D pictures for each design (frame, envelope flaps, ribbon, seal).
 - `lang.js`: Sinhala and Tamil text. English lives in `index.html`.
 - `invite.js`: draws the invitation. `app.js`: the main page. `state.js`: saved details, shared by both pages.
+- `film.js`, `film.css`: the opened invitation, one full-screen page after another. Text sizes follow the screen by themselves.
 - `preview.html`, `preview.js`, `preview.css`: the sample invitation, which opens in its own tab. A link can carry a design, a language and names: `preview.html#d=kirula&l=si&a=Dilini&b=Isuru`.
 
 The guest dashboard is a demonstration with sample names, kept only in the visitor's browser. Orders arrive as WhatsApp messages.

@@ -1,5 +1,5 @@
 /* The sample page: a phone on a stage. On a real phone the invitation fills the screen. */
-.stage{height:100dvh;overflow:hidden;background:#14070c;color:#fff;display:flex;flex-direction:column}
+.stage{height:100vh;height:100dvh;overflow:hidden;background:#14070c;color:#fff;display:flex;flex-direction:column}
 .bk{position:fixed;inset:-60px;z-index:-1;background:center/cover;filter:blur(34px) saturate(1.15) brightness(.5);transition:background-image .5s}
 .pbar{position:relative;flex:none;display:flex;align-items:center;gap:8px;padding:8px max(3vw,12px);background:#0000;border:0;backdrop-filter:none;color:#fff}
 .pback{display:flex;align-items:center;gap:6px;min-height:44px;padding-right:10px;text-decoration:none;font-weight:600;font-size:15px}.pbar svg,.gl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -16,10 +16,17 @@
 #p-list button:hover>span:first-child{transform:translateY(-4px)}#p-list button[aria-pressed=true]{color:#fff;font-weight:700}#p-list button[aria-pressed=true]>span:first-child{outline:3px solid #fff;outline-offset:2px}#p-list .ct span{display:none}
 :lang(si) .pinfo p,:lang(ta) .pinfo p{font-size:16px}
 @media(max-width:1080px){.pmain{grid-template-columns:auto minmax(0,1fr);gap:40px;justify-content:center}.pmain .phone{grid-row:1/3}.pinfo{justify-self:start;align-self:end}.pmore{align-self:start;width:100%}#p-list{display:flex;overflow-x:auto}#p-list button{flex:0 0 74px}}
-@media(max-width:760px){.pbar{background:#14070c;padding:6px 8px}.pbrand,.pinfo,.pmore{display:none}.pback span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.pback{min-width:44px;justify-content:center;padding:0}.pbar .langs{margin:0 auto 0 0}.pbar .puse{display:inline-flex;min-height:44px;padding:8px 16px;font-size:15px}
+@media(max-width:760px){.pbar{position:absolute;left:0;right:0;top:0;z-index:5;padding:calc(6px + env(safe-area-inset-top,0px)) 8px 14px;background:linear-gradient(#14070cb8,#14070c00);pointer-events:none}.pbar>*{pointer-events:auto}.pbrand,.pinfo,.pmore{display:none}.pback span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.pback{width:42px;justify-content:center;padding:0}.pback,.pic,.pbar .langs{background:#14070c99;border-radius:99px}.pic{width:42px}.pbar .langs{margin:0 auto 0 0;padding:0 3px}.pbar .langs button{min-height:36px;margin:3px 0;border-radius:99px;font-size:14px}.pbar .puse{display:inline-flex;min-height:42px;padding:6px 15px;font-size:14.5px}
  .pmain{display:block;padding:0}.pmain .phone{height:100%;width:100%;aspect-ratio:auto;padding:0;border-radius:0;box-shadow:none}.pmain .phone::before,.pmain .phone::after{display:none}.pmain .scr{border-radius:0}}
+@media(max-width:340px){.pbar .puse{padding-inline:10px;font-size:13px}.pbar .langs button{min-width:30px}}
+/* page buttons */
+.fbar{position:absolute;z-index:4;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));translate:-50% 0;display:flex;align-items:center;gap:2px;padding:0 4px;border-radius:99px;background:#14070c8c;color:#fff;animation:f-blur .8s both}.fbar button{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;background:none;color:inherit}.fbar button:disabled{opacity:.35}.fbar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.fbar .i2,.fbar .is .i1{display:none}.fbar .is .i2{display:block}
+.fdots{display:flex;gap:4px}.fdots i{width:clamp(12px,4vw,20px);height:4px;border-radius:9px;background:#ffffff4d;overflow:hidden}.fdots b{display:block;width:0;height:100%;background:#fff}.fdots .full b{width:100%}
+.dscr{touch-action:pan-y}.turn{display:none}
+/* a phone held sideways */
+@media(max-height:500px) and (orientation:landscape){.pbar{position:relative;background:none}.pmain{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;padding:0 24px 10px}.pmain .phone{height:100%;width:auto;aspect-ratio:9.35/19.6;padding:4px;border-radius:22px}.pmain .scr{border-radius:18px}.pinfo{display:block;align-self:center}.pinfo h1{font-size:28px}.pinfo p:not(.phint){display:none}.pinfo .phint{font-size:14px;margin-top:6px}.pinfo .row{margin-top:12px}.pmore,.pbar .puse{display:none}.turn{display:block;position:fixed;right:24px;bottom:12px;font-size:14px;color:#fffc}.fbar{scale:.7;transform-origin:bottom;bottom:4px}}
 /* text on the envelope follows the size of the phone */
 .dscr{container-type:inline-size}.stage .env .e-txt p{font-size:min(16px,4.4cqw)}.stage .env .e-txt .who{font-size:min(25px,6.4cqw)}.stage .env>.tap{font-size:min(15px,4.2cqw)}.pinfo p{text-wrap:pretty}
 .bk::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--sa) 62%,#14070c),color-mix(in srgb,var(--sa) 22%,#14070c) 75%);opacity:.78}
 .stage .env[lang=si]>.tap,.stage .env[lang=ta]>.tap{font-size:min(14px,3.6cqw);bottom:15%;left:26%;right:26%;text-wrap:balance}
-@media(max-width:760px){.pbar{gap:4px}.pbar .langs button{min-width:34px}.pbar .puse{white-space:nowrap}:lang(ta) .pbar .puse{font-size:12.5px;padding-inline:12px}}
+@media(max-width:760px){.pbar{gap:5px}.pbar .langs button{min-width:33px}.pbar .puse{white-space:nowrap}:lang(ta) .pbar .puse{font-size:12px;padding-inline:11px}}

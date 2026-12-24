@@ -6,7 +6,7 @@
 <meta name="description" content="A sample wedding invitation. Tap the seal to open it, just as a guest would.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b3124d'/%3E%3Cpath d='M5 10h22v14H5z' fill='%23fff'/%3E%3Cpath d='M5 10l11 9 11-9' fill='none' stroke='%23b3124d' stroke-width='2'/%3E%3Ccircle cx='16' cy='18' r='4' fill='%23f7bd2b'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@600;800&family=Aref+Ruqaa&family=Figtree:wght@400;500;600;700&family=Great+Vibes&family=Noto+Sans+Sinhala:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&family=Parisienne&family=Pinyon+Script&display=swap">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="preview.css"></head><body class="stage">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="film.css"><link rel="stylesheet" href="preview.css"></head><body class="stage">
 <div class="bk" id="bk" aria-hidden="true"></div>
 <header class="pbar"><a class="pback" href="index.html#designs" id="p-back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span data-p="back"></span></a><b class="pbrand" data-brand></b>
  <div class="langs" role="group" aria-label="Language"><button data-ilang="en">EN</button><button data-ilang="si">සිං</button><button data-ilang="ta">த</button></div>
@@ -16,8 +16,9 @@
  <section class="pinfo"><h1 id="p-name"></h1><p id="p-text"></p><p class="phint" data-p="hint"></p>
   <div class="row"><a class="btn" href="index.html#create" data-use data-p="use"></a><button class="btn gl" id="p-again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.500-5.800M4 4v4.500h4.500"/></svg><span data-p="again"></span></button></div>
   <div class="pshare"><a id="p-wa" target="_blank" rel="noopener" data-p="share"></a><button id="p-copy" data-p="copy"></button></div></section>
- <div class="phone"><div class="scr"><div class="dscr" id="d-scr"></div><div class="drift r3" id="d-drift" aria-hidden="true" hidden></div></div></div>
+ <div class="phone"><div class="scr"><div class="dscr" id="d-scr"></div><div class="fbar" id="p-bar" hidden><button id="p-prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="fdots" id="p-dots" aria-hidden="true"></div><button id="p-pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i1" d="M9 6v12M15 6v12"/><path class="i2" d="M8 5l11 7-11 7z"/></svg></button><button id="p-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><div class="drift r3" id="d-drift" aria-hidden="true" hidden></div></div></div>
  <nav class="pmore" id="p-more" aria-labelledby="p-mh"><h2 id="p-mh" data-p="more"></h2><div id="p-list"></div></nav>
 </main>
-<script src="config.js"></script><script src="designs.js"></script><script src="state.js"></script><script src="lang.js"></script><script src="invite.js"></script><script src="preview.js"></script>
+<p class="turn" data-p="turn"></p>
+<script src="config.js"></script><script src="designs.js"></script><script src="state.js"></script><script src="lang.js"></script><script src="invite.js"></script><script src="film.js"></script><script src="preview.js"></script>
 </body></html>

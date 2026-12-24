@@ -5,6 +5,8 @@ const jobs = [
   ['frame', 's=frame&n=150&w=1080&q=.82'], ['frame-s', 's=frame&n=80&w=480&q=.8'],
   ['flap-t', 's=flapt&n=90&w=900&sh=1'], ['flap-b', 's=flapb&n=90&w=900&sh=1'], ['flap-l', 's=flapl&n=60&w=900&sh=1'], ['flap-r', 's=flapr&n=60&w=900&sh=1'],
   ['band', 's=band&n=80&w=900'], ['seal', 's=seal&n=120&w=420&sh=1.6'], ['garland', 's=garland&n=100&w=900'], ['petal', 's=petal&n=50&w=96'], ['bloom', 's=bloom&n=90&w=320'],
+  // The pages inside: a wall, two different tops and a foot, so a page fits any screen shape
+  ['wall', 's=wall&n=40&w=600&q=.8'], ...['heada', 'headb', 'foot'].map(p => [p, `s=${p}&n=50&w=860&q=.84`]),
   // The bow: 12 pictures from tied (f=0) to undone (f=1), then one sheet
   ...Array.from({ length: 12 }, (_, i) => ['b' + i, `s=bow&n=60&w=600&sh=1&q=.95&f=${(i / 11).toFixed(3)}`]), ['bow', `sheet=${dir}/b&c=12`], ['envelope', `envelope=${dir}`]
 ];

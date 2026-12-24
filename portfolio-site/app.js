@@ -26,7 +26,7 @@ function wear(p) {
 }
 function heroDraw() {
   const ds = design(S.ds), d = D(S.ds), l = S.lang, v = vars(ds), T = INV[l]; wear(ds.pal);
-  $('#h-inv').innerHTML = inviteHTML(ds, d, l, { guest: 'Nimal & family', seats: 4, r: { ans: 'yes', n: 4, meal: 0, wish: '' } });
+  $('#h-inv').innerHTML = filmHTML(ds, d, l, { guest: 'Nimal & family', seats: 4, r: { ans: 'yes', n: 4, meal: 0, wish: '' } }); fitFilm($('#h-inv .film')); heroAt = -1;
   const i = DESIGNS.indexOf(ds), N = DESIGNS[(i + 1) % DESIGNS.length];
   $('#e-duo').innerHTML = [N, ds].map(x => `<div class="phone"><div class="scr">${cover(x, D(x.id), l)}</div></div>`).join('');
   // Feature tiles are drawn from the real invitation
@@ -55,23 +55,23 @@ let step = 0;
 function stepShow(i) { step = i; [...$('#lap').children].forEach((e, k) => e.classList.toggle('on', k === i)); $$('.st li').forEach((e, k) => e.classList.toggle('on', k === i)); }
 // Scrolling moves the phone to the middle, then plays the whole invitation inside it
 const calm = matchMedia('(prefers-reduced-motion: reduce)'), clamp = x => Math.min(1, Math.max(0, x));
-let due = 0, capWas = '';
+let due = 0, capWas = '', heroAt = -1;
 function frame() {
   due = 0; $('#dock').hidden = view() !== 'home' || scrollY < $('.hero').offsetHeight - innerHeight * .5; if (view() !== 'home') return;
-  const hero = $('.hero'), ph = $('#h-phone'), text = $('#h-text'), inv = $('#h-inv'), H = innerHeight, room = hero.offsetHeight - H;
+  const hero = $('.hero'), ph = $('#h-phone'), text = $('#h-text'), H = innerHeight, room = hero.offsetHeight - H;
   if (scrollY > hero.offsetHeight + H) return;
   const p = calm.matches || room <= 0 ? 0 : clamp(scrollY / room); $('.pin').style.setProperty('--p', p.toFixed(3));
   const a = 1 - (1 - clamp(p / .16)) ** 3, q = clamp((p - .18) / .76), small = innerWidth <= 820;
   const x = small ? 0 : Math.min(innerWidth * .25, 350) * (1 - a), y0 = small ? text.offsetTop + text.offsetHeight + 26 + ph.offsetHeight * .45 - ph.offsetTop : 0;
   ph.style.transform = `translate(-50%,-50%) translate(${x}px,${y0 * (1 - a)}px) scale(${.9 + .1 * a})`;
   text.style.opacity = 1 - clamp(p / .09); text.inert = p > .07;
-  const view_ = inv.parentElement.clientHeight, off = (inv.offsetHeight - view_) * q; inv.style.transform = `translateY(${-off}px)`;
-  let key = '';
-  if (p > .17 && p < .97) for (const [sel, k] of [['.cover', 'g1'], ['.who', 'g1'], ['.cd', 'g2'], ['.body ol', 'g6'], ['.body [href*=maps]', 'g4'], ['.rs', 'g5']]) { const e = inv.querySelector(sel); if (e && (e.closest('section') || e).offsetTop < off + view_ * .6) key = k; }
+  const film = $('#h-inv .film'); if (!film) return;
+  const at = Math.min(film.children.length - 1, Math.floor(q * film.children.length)); if (at !== heroAt) { showPage(film, at, heroAt < 0); heroAt = at; }
+  const key = p > .17 && p < .97 ? film.children[at].dataset.k : '';
   if (key !== capWas) { capWas = key; const c = $('#h-cap'); c.classList.toggle('on', !!key); if (key) { c.children[0].textContent = $(`.bento [data-t=${key}]`)?.textContent || t('g1', 'A link with their name'); c.children[1].textContent = $(`.bento [data-t=${key}p]`)?.textContent || t('g1p', 'One invitation, shown to each guest with their own name and seats.'); } }
 }
 const tick = () => { due ||= requestAnimationFrame(frame); };
-addEventListener('scroll', tick, { passive: true }); addEventListener('resize', tick); calm.addEventListener('change', tick);
+addEventListener('scroll', tick, { passive: true }); addEventListener('resize', () => { tick(); $$('.film').forEach(fitFilm); }); calm.addEventListener('change', tick);
 const swatches = el => el.innerHTML = DESIGNS.map(d => `<button type="button" data-ds="${d.id}" aria-label="${d.name}" title="${d.name}" aria-pressed="${d.id === S.ds}">${cover(d, D(d.id))}</button>`).join('');
 function galDraw() {
   $('#filters').innerHTML = [['all', 'All'], ['poruwa', 'Poruwa'], ['hindu', 'Hindu'], ['church', 'Church'], ['nikah', 'Nikah'], ['modern', 'Modern'], ['reception', 'Reception']].map(([k, e]) => `<button data-filter="${k}" aria-pressed="${filter === k}">${t(k, e)}</button>`).join('');
@@ -111,7 +111,7 @@ function makerDraw() {
 }
 function prevDraw() {
   const p = $('#c-prev'), y = p.scrollTop;
-  p.innerHTML = inviteHTML(design(S.ds), D(S.ds), S.plang, { guest: 'Nimal & family', seats: 4, r: { n: 4 } }); p.scrollTop = y;
+  p.innerHTML = filmHTML(design(S.ds), D(S.ds), S.plang, { guest: 'Nimal & family', seats: 4, r: { n: 4 } }, true); fitFilm(p.firstElementChild); p.querySelectorAll('.last .pc').forEach(e => e.inert = true); p.scrollTop = y;
   $$('[data-plang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.plang === S.plang));
 }
 
@@ -236,5 +236,6 @@ $('#f-contact').innerHTML = [CONFIG.whatsapp && `<a href="https://wa.me/${CONFIG
 $('#f-c').textContent = `© ${new Date().getFullYear()} ${CONFIG.brand}`;
 if (CONFIG.weddings.length) { $('#weddings').hidden = false; $('#works').innerHTML = CONFIG.weddings.map(w => `<article><h3>${esc(w.names)}</h3><p>${esc(w.place)}</p>${w.quote ? `<p>${esc(w.quote)}</p>` : ''}${w.url ? `<a href="${esc(w.url)}" target="_blank" rel="noopener">Open</a>` : ''}</article>`).join(''); }
 for (const [id, v] of Object.entries(S.made || {})) { const e = document.getElementById(id); if (e) typeof v === 'boolean' ? e.checked = v : e.value = v; }
+document.fonts?.ready.then(() => $$('.film').forEach(fitFilm));
 madeSync(); addEventListener('hashchange', () => route()); siteLang(); route(true);
 }
