@@ -25,14 +25,14 @@ const rs = n => n.toLocaleString('en-US');
 // The couple's own details, with sample details of the chosen design where they have typed nothing
 const D = id => { const ds = design(id), d = S.d; return { a: d.a || ds.a, b: d.b || ds.b, date: d.date || nextSat(), time: d.time || DAY[ds.kind][0][0], venue: d.venue || ds.venue, p1: d.p1 ?? (PARENTS[id]?.[0] || 'Mr. & Mrs. Fernando'), p2: d.p2 ?? (PARENTS[id]?.[1] || 'Mr. & Mrs. Silva'), photo: d.photo, events: d.events || DAY[ds.kind].map(([t, x]) => ({ t, x })) }; };
 // Sample parents that suit the design, until the couple types their own
-const PARENTS = { kolam: ['Mr. & Mrs. Sivakumar', 'Mr. & Mrs. Rajan'], noor: ['Mr. & Mrs. Farook', 'Mr. & Mrs. Hameed'] };
+const PARENTS = { firdaus: ['Mr. & Mrs. Farook', 'Mr. & Mrs. Hameed'], kolam: ['Mr. & Mrs. Sivakumar', 'Mr. & Mrs. Rajan'], noor: ['Mr. & Mrs. Farook', 'Mr. & Mrs. Hameed'] };
 const waLink = msg => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;
 function toast(x) { $('.toast')?.remove(); const e = document.createElement('div'); e.className = 'toast'; e.role = 'status'; e.textContent = x; ($('dialog[open]') || document.body).append(e); setTimeout(() => e.remove(), 2600); }
 const copy = async x => { try { await navigator.clipboard.writeText(x); toast('Copied'); } catch { toast('Copying is blocked here. Select the text instead.'); } };
 
 /* ---------- home ---------- */
 const PLAN_F = {
-  one: [['f_any', 'Any of the fourteen designs'], ['f_unl', 'Unlimited guests, each with their own link'], ['f_lang', 'Sinhala, Tamil and English'], ['f_dash', 'Guest list with live replies'], ['f_music', 'Music, photos and map']],
+  one: [['f_any', 'Any of the fifteen designs'], ['f_unl', 'Unlimited guests, each with their own link'], ['f_lang', 'Sinhala, Tamil and English'], ['f_dash', 'Guest list with live replies'], ['f_music', 'Music, photos and map']],
   two: [['f_all', 'Everything in “One event”'], ['f_two', 'Two invitations, each with its own design'], ['f_two2', 'A separate guest list for each day']],
   custom: [['f_all', 'Everything in “One event”'], ['f_new', 'A new design drawn only for you'], ['f_story', 'Your colours, flowers and theme']]
 };
@@ -142,7 +142,7 @@ function openInvite(id, gid) {
   dlg = { ds: id || S.ds, l: S.lang === 'en' && view() === 'create' ? S.plang : S.lang, g: gid ? g : null, guest: g ? g.name : 'Nimal & family', seats: g ? g.seats : 4 };
   dlg.r = gid && g.ans !== 'none' ? { ans: g.ans, n: g.n || 1, meal: g.meal, wish: g.wish, done: true } : { n: dlg.seats, meal: 0, wish: '' };
   if (gid && g.inv !== 'opened') { g.inv = 'opened'; save(); }
-  dlg.opened = false; invDraw(); $('#dlg').showModal(); $('#d-scr').scrollTop = 0;
+  dlg.opened = false; $('#d-drift').hidden = true; invDraw(); $('#dlg').showModal(); $('#d-scr').scrollTop = 0;
 }
 function invDraw() {
   const s = $('#d-scr'), y = s.scrollTop, ds = design(dlg.ds), d = D(dlg.ds);
@@ -154,7 +154,7 @@ function invDraw() {
 const musicBtn = () => { $('#d-music').textContent = Music.on ? 'Music on' : 'Music off'; $('#d-music').setAttribute('aria-pressed', Music.on); };
 function openSeal() {
   const e = $('#d-scr .env'); if (!e || dlg.opened) return; dlg.opened = true; e.classList.add('open'); Music.play(); musicBtn();
-  $('#d-scr').style.overflowY = 'auto'; $('#d-scr .inv').inert = false; setTimeout(() => e.remove(), 2200);
+  $('#d-scr').style.overflowY = 'auto'; $('#d-scr .inv').inert = false; $('#d-scr .inv').classList.add('reveal'); $('#d-drift').hidden = false; setTimeout(() => e.remove(), 3300);
 }
 function rsvp(k) {
   const r = dlg.r, box = $('#d-scr .rs');
@@ -284,6 +284,8 @@ document.addEventListener('change', async e => {
 const stepIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) stepShow($$('.st li').indexOf(e.target)); }), { rootMargin: '-50% 0px -50% 0px' });
 $$('.st li').forEach(e => stepIO.observe(e));
 const slide = n => $('#gal').scrollBy({ left: n * $('#gal').clientWidth * .7, behavior: calm.matches ? 'auto' : 'smooth' });
+
+$('#d-drift').innerHTML = many(12, i => `<i style="left:${(i * 41 + 7) % 100}%;width:${9 + i % 4 * 3}px;animation-duration:${8 + i % 5 * 1.7}s;animation-delay:${(2 + i * .8).toFixed(1)}s"></i>`);
 
 /* ---------- start ---------- */
 if (self !== top) $('#s-dl').hidden = true; // downloads are blocked when the page is shown inside another one

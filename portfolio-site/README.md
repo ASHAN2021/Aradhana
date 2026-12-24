@@ -6,7 +6,7 @@ Plain HTML, CSS and JavaScript. No build step and no server.
 2. Open `index.html` in a browser to check it.
 3. Upload this folder to Vercel, Netlify or any web host. On Vercel: Add New > Project, or run `npx vercel` in this folder.
 
-- `designs.js` (8 designs) and `designs-couples.js` (6 designs with illustrated couples): colours, fonts and scenes. Copy these into your invitation system so customers get what they chose.
+- `designs.js` (8 designs) and `designs-couples.js` (6 designs with illustrated couples) and `designs-royal.js` (Firdaus, with roses and a ribbon): colours, fonts and scenes. Copy these into your invitation system so customers get what they chose.
 - `lang.js`: Sinhala and Tamil text. English lives in `index.html`.
 - `invite.js`: the sample invitation. `app.js`: gallery, order steps, dashboard demo and tools.
 
