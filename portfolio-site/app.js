@@ -54,6 +54,7 @@ function heroDraw() {
   // Feature tiles are drawn from the real invitation
   const one = (b, c = '') => `<div class="inv ${c}" lang="${l}" style="${v}">${b}</div>`;
   $('#t-env').innerHTML = envelopeHTML(ds, d, l, 'Nimal & family');
+  if (ds.r3d) envReady($('#t-env .env'));
   $('#t-lang').innerHTML = `<div class="tri" style="${v}">${['si', 'en', 'ta'].map(k => `<div lang="${k}"><p>${INV[k].inv}</p><b>${esc(fmtDate(d, k))}</b></div>`).join('')}</div>`;
   $('#t-rsvp').innerHTML = one(`<section><h3>${T.rsvp}</h3><div class="rs">${rsvpHTML(l, { ans: 'yes', n: 4, meal: 0, wish: '' }, 4)}</div></section>`);
   $('#t-map').innerHTML = one(`<section><h3>${T.where}</h3><p class="par">${esc(d.venue)}</p><p class="dt">${esc(fmtDate(d, l))}</p><span class="ib go">${T.dir}</span><span class="ib">${T.cal}</span></section>`);
@@ -148,12 +149,14 @@ function invDraw() {
   const s = $('#d-scr'), y = s.scrollTop, ds = design(dlg.ds), d = D(dlg.ds);
   s.innerHTML = (dlg.opened ? '' : envelopeHTML(ds, d, dlg.l, dlg.guest)) + inviteHTML(ds, d, dlg.l, dlg);
   s.style.overflowY = dlg.opened ? 'auto' : 'hidden'; s.scrollTop = y;
-  s.querySelector('.inv').inert = !dlg.opened;
+  s.querySelector('.inv').inert = !dlg.opened; $('#d-drift').classList.toggle('r3', !!ds.r3d);
+  const env = s.querySelector('.env.r3'); if (env) envReady(env).then(() => { if (env.want && env.isConnected) openSeal(); });
   $$('[data-ilang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ilang === dlg.l)); musicBtn();
 }
 const musicBtn = () => { $('#d-music').textContent = Music.on ? 'Music on' : 'Music off'; $('#d-music').setAttribute('aria-pressed', Music.on); };
 function openSeal() {
-  const e = $('#d-scr .env'); if (!e || dlg.opened) return; dlg.opened = true; e.classList.add('open'); Music.play(); musicBtn();
+  const e = $('#d-scr .env'); if (!e || dlg.opened) return;
+  if (e.matches('.r3:not(.rdy)')) { e.want = true; return; } if (e.matches('.r3')) untie(e); dlg.opened = true; e.classList.add('open'); Music.play(); musicBtn();
   $('#d-scr').style.overflowY = 'auto'; $('#d-scr .inv').inert = false; $('#d-scr .inv').classList.add('reveal'); $('#d-drift').hidden = false; setTimeout(() => e.remove(), 3300);
 }
 function rsvp(k) {
@@ -194,11 +197,12 @@ let cardN = 0;
 async function cardDraw() {
   const my = ++cardN, ds = design(S.ds), d = D(S.ds), c = document.createElement('canvas'), W = 1080, H = 1920; c.width = W; c.height = H;
   const x = c.getContext('2d'), im = new Image();
-  im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640" width="1080" height="1920">${ds.scene('k', d)}</svg>`);
+  const pic = ds.r3d && location.protocol !== 'file:'; // a page opened from disk may not export pictures
+  im.src = pic ? ds.r3d + 'frame.webp' : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640" width="1080" height="1920">${ds.scene('k', d)}</svg>`);
   const fam = ds.font + ",'Abhaya Libre','Noto Sans Tamil',serif";
   try { await Promise.all([im.decode(), document.fonts.load(`100px ${fam}`, d.a + d.b), document.fonts.load('600 50px Figtree')]); } catch { /* fall back to system fonts */ }
   if (my !== cardN) return;
-  x.drawImage(im, 0, 0, W, H); x.fillStyle = ds.pal.cover; x.textAlign = 'center';
+  if (pic) { const h = im.naturalHeight * W / im.naturalWidth; x.drawImage(im, 0, (H - h) / 2, W, h); } else x.drawImage(im, 0, 0, W, H); x.fillStyle = ds.pal.cover; x.textAlign = 'center';
   let z = ds.size * W / 100; x.font = `${z}px ${fam}`; const w = Math.max(x.measureText(d.a).width, x.measureText(d.b).width), room = ds.room || (ds.id === 'magul' || ds.id === 'chapel' ? 640 : 820); if (w > room) z *= room / w;
   const [ly, lz] = ds.line || [ds.top * 6.4 - 5, 46]; x.font = `600 ${lz}px Figtree, sans-serif`; x.fillText('Save the date', W / 2, ly * 3);
   let y = H * ds.top / 100 + z * .85; x.font = `${z}px ${fam}`; x.fillText(d.a, W / 2, y); x.font = `${z * .55}px ${fam}`; x.fillText('&', W / 2, y += z * .66); x.font = `${z}px ${fam}`; x.fillText(d.b, W / 2, y += z * .85);

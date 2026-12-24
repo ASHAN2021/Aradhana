@@ -1,4 +1,4 @@
-// Royal designs with shaded roses. All artwork is original and drawn here as SVG (360 x 640).
+// Royal designs. Firdaus uses our own rendered 3D pictures in assets/firdaus; the SVG scene is its fallback.
 {
   const PET = 'M0 4C-30-2-40-40-20-58-8-68 8-68 20-58 40-40 30-2 0 4';
   const rose = (u, x, y, s, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><ellipse cx="3" cy="9" rx="60" ry="56" fill="#46563f" opacity=".2"/>
@@ -14,8 +14,8 @@
 
   DESIGNS.unshift({
     id: 'firdaus', name: 'Firdaus', kind: 'nikah', a: 'Amina', b: 'Rashid', venue: 'Rose Garden Hall, Colombo 03',
-    text: 'Cream roses, lanterns and an emerald ribbon.', font: "'Great Vibes'", size: 15.5, top: 33, room: 640,
-    sash: '#14573f', verse: ['وَخَلَقْنَاكُمْ أَزْوَاجًا', 'And We created you in pairs', 'Qur’an 78:8'],
+    text: 'Cream roses, lanterns and an emerald ribbon.', font: "'Great Vibes'", size: 15.5, top: 39, room: 640,
+    r3d: 'assets/firdaus/', sash: '#14573f', verse: ['وَخَلَقْنَاكُمْ أَزْوَاجًا', 'And We created you in pairs', 'Qur’an 78:8'],
     pal: { bg: '#fbf6e8', ink: '#2d4034', acc: '#80601f', soft: '#e2e7d3', on: '#fff', cover: '#2d4034' },
     scene: u => `<defs><radialGradient id="${u}b" cy=".45" r=".75"><stop stop-color="#fffbef"/><stop offset=".55" stop-color="#e9ecd8"/><stop offset="1" stop-color="#9fb291"/></radialGradient>
       <radialGradient id="${u}p" cx=".5" cy="1" r="1"><stop stop-color="#d9bd86"/><stop offset=".45" stop-color="#f6e8ca"/><stop offset="1" stop-color="#fffdf6"/></radialGradient><radialGradient id="${u}q" cx=".5" cy="1" r="1"><stop stop-color="#bf9a5c"/><stop offset=".6" stop-color="#f0dcb2"/><stop offset="1" stop-color="#fff6e0"/></radialGradient>

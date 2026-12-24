@@ -7,6 +7,7 @@ Plain HTML, CSS and JavaScript. No build step and no server.
 3. Upload this folder to Vercel, Netlify or any web host. On Vercel: Add New > Project, or run `npx vercel` in this folder.
 
 - `designs.js` (8 designs) and `designs-couples.js` (6 designs with illustrated couples) and `designs-royal.js` (Firdaus, with roses and a ribbon): colours, fonts and scenes. Copy these into your invitation system so customers get what they chose.
+- `assets/firdaus/`: 3D pictures for Firdaus (frame, envelope flaps, ribbon, seal). Copy these with the design.
 - `lang.js`: Sinhala and Tamil text. English lives in `index.html`.
 - `invite.js`: the sample invitation. `app.js`: gallery, order steps, dashboard demo and tools.
 

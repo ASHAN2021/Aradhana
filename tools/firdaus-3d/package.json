@@ -1,0 +1,7 @@
+{
+  "name": "firdaus-3d",
+  "private": true,
+  "description": "Renders the 3D pictures for the Firdaus invitation",
+  "scripts": { "render": "esbuild models.js --bundle --minify --outfile=b.js && node render.js" },
+  "devDependencies": { "esbuild": "0.28.2", "three": "0.170.0" }
+}
