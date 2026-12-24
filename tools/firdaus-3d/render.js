@@ -1,13 +1,13 @@
-// Renders every picture into out/. s = scene, n = lighting passes (more is smoother), w = width, sh = shadow, q = quality
-const { spawnSync } = require('child_process'), fs = require('fs');
-fs.mkdirSync('out', { recursive: true });
+// node render.js firdaus | poruwa   Renders every picture into out/<theme>/. s = scene, n = lighting passes (more is smoother), w = width, sh = shadow, q = quality
+const { spawnSync } = require('child_process'), fs = require('fs'), theme = process.argv[2] || 'firdaus', dir = 'out/' + theme;
+fs.mkdirSync(dir, { recursive: true });
 const jobs = [
   ['frame', 's=frame&n=150&w=1080&q=.82'], ['frame-s', 's=frame&n=80&w=480&q=.8'],
   ['flap-t', 's=flapt&n=90&w=900&sh=1'], ['flap-b', 's=flapb&n=90&w=900&sh=1'], ['flap-l', 's=flapl&n=60&w=900&sh=1'], ['flap-r', 's=flapr&n=60&w=900&sh=1'],
   ['band', 's=band&n=80&w=900'], ['seal', 's=seal&n=120&w=420&sh=1.6'], ['garland', 's=garland&n=100&w=900'], ['petal', 's=petal&n=50&w=96'],
   // The bow: 12 pictures from tied (f=0) to undone (f=1), then one sheet
-  ...Array.from({ length: 12 }, (_, i) => ['b' + i, `s=bow&n=60&w=600&sh=1&q=.95&f=${(i / 11).toFixed(3)}`]), ['bow', 'sheet=out/b&c=12']
+  ...Array.from({ length: 12 }, (_, i) => ['b' + i, `s=bow&n=60&w=600&sh=1&q=.95&f=${(i / 11).toFixed(3)}`]), ['bow', `sheet=${dir}/b&c=12`]
 ];
-const r = spawnSync(process.execPath, ['run.js', '9400', ...jobs.flatMap(([f, q]) => [`out/${f}.webp`, q])], { stdio: 'inherit' });
-for (let i = 0; i < 12; i++) fs.rmSync(`out/b${i}.webp`, { force: true });
+const r = spawnSync(process.execPath, ['run.js', '9400', ...jobs.flatMap(([f, q]) => [`${dir}/${f}.webp`, `${q}&th=${theme}`])], { stdio: 'inherit' });
+for (let i = 0; i < 12; i++) fs.rmSync(`${dir}/b${i}.webp`, { force: true });
 process.exit(r.status ?? 1);

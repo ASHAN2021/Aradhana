@@ -32,7 +32,7 @@ const copy = async x => { try { await navigator.clipboard.writeText(x); toast('C
 
 /* ---------- home ---------- */
 const PLAN_F = {
-  one: [['f_any', 'Any of the fifteen designs'], ['f_unl', 'Unlimited guests, each with their own link'], ['f_lang', 'Sinhala, Tamil and English'], ['f_dash', 'Guest list with live replies'], ['f_music', 'Music, photos and map']],
+  one: [['f_any', 'Any of the sixteen designs'], ['f_unl', 'Unlimited guests, each with their own link'], ['f_lang', 'Sinhala, Tamil and English'], ['f_dash', 'Guest list with live replies'], ['f_music', 'Music, photos and map']],
   two: [['f_all', 'Everything in “One event”'], ['f_two', 'Two invitations, each with its own design'], ['f_two2', 'A separate guest list for each day']],
   custom: [['f_all', 'Everything in “One event”'], ['f_new', 'A new design drawn only for you'], ['f_story', 'Your colours, flowers and theme']]
 };
@@ -44,7 +44,7 @@ const WEAR = { oonjal: '#b3124d' }; // a stronger accent for the site than the o
 function wear(p, id) {
   let acc = WEAR[id] || p.acc; const light = lum(acc) > .28, on = light ? '#1b0710' : '#ffffff';
   while (!light && contrast(acc, on) < 4.6) acc = '#' + acc.match(/\w\w/g).map(x => Math.round(parseInt(x, 16) * .95).toString(16).padStart(2, '0')).join('');
-  for (const [k, v] of Object.entries({ ds: p.soft, db: p.bg, di: p.ink, da: acc, do: on })) document.documentElement.style.setProperty('--' + k, v);
+  for (const [k, v] of Object.entries({ ds: lum(p.soft) < .2 ? `color-mix(in srgb,${p.soft} 26%,var(--bg))` : p.soft, db: p.bg, di: p.ink, da: acc, do: on })) document.documentElement.style.setProperty('--' + k, v);
 }
 function heroDraw() {
   const ds = design(S.ds), d = D(S.ds), l = S.lang, v = vars(ds), T = INV[l]; wear(ds.pal, S.ds);
@@ -149,7 +149,7 @@ function invDraw() {
   const s = $('#d-scr'), y = s.scrollTop, ds = design(dlg.ds), d = D(dlg.ds);
   s.innerHTML = (dlg.opened ? '' : envelopeHTML(ds, d, dlg.l, dlg.guest)) + inviteHTML(ds, d, dlg.l, dlg);
   s.style.overflowY = dlg.opened ? 'auto' : 'hidden'; s.scrollTop = y;
-  s.querySelector('.inv').inert = !dlg.opened; $('#d-drift').classList.toggle('r3', !!ds.r3d);
+  s.querySelector('.inv').inert = !dlg.opened; $('#d-drift').classList.toggle('r3', !!ds.r3d); $$('#d-drift i').forEach(i => i.style.backgroundImage = ds.r3d ? `url(${ds.r3d}petal.webp)` : '');
   const env = s.querySelector('.env.r3'); if (env) envReady(env).then(() => { if (env.want && env.isConnected) openSeal(); });
   $$('[data-ilang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ilang === dlg.l)); musicBtn();
 }
@@ -202,10 +202,11 @@ async function cardDraw() {
   const fam = ds.font + ",'Abhaya Libre','Noto Sans Tamil',serif";
   try { await Promise.all([im.decode(), document.fonts.load(`100px ${fam}`, d.a + d.b), document.fonts.load('600 50px Figtree')]); } catch { /* fall back to system fonts */ }
   if (my !== cardN) return;
-  if (pic) { const h = im.naturalHeight * W / im.naturalWidth; x.drawImage(im, 0, (H - h) / 2, W, h); } else x.drawImage(im, 0, 0, W, H); x.fillStyle = ds.pal.cover; x.textAlign = 'center';
+  let down = 0; // how far the picture sits below centre, so tall roofs are not trimmed
+  if (pic) { const h = im.naturalHeight * W / im.naturalWidth; down = (h - H) * (ds.lift || 0); x.drawImage(im, 0, (H - h) / 2 + down, W, h); } else x.drawImage(im, 0, 0, W, H); x.fillStyle = ds.pal.cover; x.textAlign = 'center';
   let z = ds.size * W / 100; x.font = `${z}px ${fam}`; const w = Math.max(x.measureText(d.a).width, x.measureText(d.b).width), room = ds.room || (ds.id === 'magul' || ds.id === 'chapel' ? 640 : 820); if (w > room) z *= room / w;
-  const [ly, lz] = ds.line || [ds.top * 6.4 - 5, 46]; x.font = `600 ${lz}px Figtree, sans-serif`; x.fillText('Save the date', W / 2, ly * 3);
-  let y = H * ds.top / 100 + z * .85; x.font = `${z}px ${fam}`; x.fillText(d.a, W / 2, y); x.font = `${z * .55}px ${fam}`; x.fillText('&', W / 2, y += z * .66); x.font = `${z}px ${fam}`; x.fillText(d.b, W / 2, y += z * .85);
+  const [ly, lz] = ds.line || [ds.top * 6.4 - 5, 46]; x.font = `600 ${lz}px Figtree, sans-serif`; x.fillText('Save the date', W / 2, ly * 3 + down);
+  let y = H * ds.top / 100 + z * .85 + down; x.font = `${z}px ${fam}`; x.fillText(d.a, W / 2, y); x.font = `${z * .55}px ${fam}`; x.fillText('&', W / 2, y += z * .66); x.font = `${z}px ${fam}`; x.fillText(d.b, W / 2, y += z * .85);
   x.font = '600 50px Figtree, sans-serif'; x.fillText(fmtDate(d, 'en', true), W / 2, y + 90);
   const u = c.toDataURL('image/png'); $('#s-img').src = u; $('#s-dl').href = u;
   $('#s-wa').href = `https://wa.me/?text=${encodeURIComponent(`Save the date! ${d.a} & ${d.b} are getting married on ${fmtDate(d, 'en')}. Invitation to follow.`)}`;

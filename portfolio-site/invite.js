@@ -12,7 +12,7 @@ const fmtDate = (d, l, short) => { if (!d.date) return ''; const x = new Date(d.
 const fmtTime = (t, l) => { if (!t) return ''; const [h, m] = t.split(':'), pm = h >= 12, x = `${h % 12 || 12}.${m}`; return l === 'si' ? `${pm ? 'ප.ව.' : 'පෙ.ව.'} ${x}` : l === 'ta' ? `${pm ? 'பி.ப.' : 'மு.ப.'} ${x}` : `${x} ${pm ? 'pm' : 'am'}`; };
 const byTime = ev => [...ev].sort((a, b) => a.t.localeCompare(b.t));
 const evName = (x, l) => l === 'en' || !EVENTS[x] ? x : EVENTS[x][l === 'si' ? 0 : 1];
-const vars = d => { const p = d.pal; return `--bg:${p.bg};--ink:${p.ink};--acc:${p.acc};--soft:${p.soft};--on:${p.on};--cv:${p.cover};--ff:${d.font};--fs:${d.size}cqw;--top:${d.top}%;--sash:${d.sash || `color-mix(in srgb,${p.acc} 72%,#000)`}`; };
+const vars = d => { const p = d.pal; return `--bg:${p.bg};--ink:${p.ink};--acc:${p.acc};--soft:${p.soft};--on:${p.on};--cv:${p.cover};--ff:${d.font};--fs:${d.size}cqw;--top:${d.top}%;--sash:${d.sash || `color-mix(in srgb,${p.acc} 72%,#000)`};--foil:${d.foil || 'linear-gradient(170deg,#5f430f,#b98a2e 45%,#6b4c12 75%)'};--wax:${d.seal || '#f1cf82'}`; };
 
 function cover(ds, d, l = 'en', big) {
   const long = Math.max(d.a.length, d.b.length), fit = Math.min(1, 9 / long);

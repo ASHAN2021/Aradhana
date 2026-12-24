@@ -1,4 +1,4 @@
-// Royal designs. Firdaus uses our own rendered 3D pictures in assets/firdaus; the SVG scene is its fallback.
+// Royal designs. Both use our own rendered 3D pictures in assets/; the SVG scene is the fallback.
 {
   const PET = 'M0 4C-30-2-40-40-20-58-8-68 8-68 20-58 40-40 30-2 0 4';
   const rose = (u, x, y, s, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><ellipse cx="3" cy="9" rx="60" ry="56" fill="#46563f" opacity=".2"/>
@@ -13,6 +13,12 @@
   const ARCH = 'M44 640V232c0-34 16-48 34-58 20-12 22-32 44-42 26-10 44-22 58-50 14 28 32 40 58 50 22 10 24 30 44 42 18 10 34 24 34 58v408z';
 
   DESIGNS.unshift({
+    id: 'ranmini', name: 'Ranmini', kind: 'poruwa', a: 'Nethmi', b: 'Kasun', venue: 'Royal Garden Ballroom, Kandy',
+    text: 'A carved gold poruwa, a lit brass lamp and araliya on maroon.', font: "'Great Vibes'", size: 15, top: 37.5, room: 600,
+    r3d: 'assets/ranmini/', lift: .36, sash: '#c9912f', seal: '#ffe2a0', foil: 'linear-gradient(170deg,#d39a36,#ffe9ae 45%,#c78f2f 78%)',
+    pal: { bg: '#4a0a16', ink: '#ffeccb', acc: '#e7b04b', soft: '#5d101f', on: '#3a0710', cover: '#ffeccb' },
+    scene: (u, d) => design('magul').scene(u, d)
+  }, {
     id: 'firdaus', name: 'Firdaus', kind: 'nikah', a: 'Amina', b: 'Rashid', venue: 'Rose Garden Hall, Colombo 03',
     text: 'Cream roses, lanterns and an emerald ribbon.', font: "'Great Vibes'", size: 15.5, top: 39, room: 640,
     r3d: 'assets/firdaus/', sash: '#14573f', verse: ['وَخَلَقْنَاكُمْ أَزْوَاجًا', 'And We created you in pairs', 'Qur’an 78:8'],
