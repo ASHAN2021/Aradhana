@@ -24,6 +24,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 function draw() {
   const s = $('#d-scr'), d = D(ds.id), y = s.querySelector('.iv')?.scrollTop || 0, pulled = !!s.querySelector('.date.done');
   s.innerHTML = inviteHTML(ds, d, l, { guest: who, seats, r, mp3: S.mp3 }) + (opened ? '' : gateHTML(ds, d, l, who)); s.classList.toggle('shut', !opened);
+  const gate = s.querySelector('.gate'); if (gate) Promise.race([Promise.all([...gate.querySelectorAll('img')].map(i => i.decode().catch(() => 0))), new Promise(r => setTimeout(r, 5000))]).then(() => gate.classList.add('rdy')); // shown only when every part has loaded
   const iv = s.querySelector('.iv'); iv.inert = !opened; bring(iv, d); $('#d-drift').hidden = !opened;
   if (opened) { iv.querySelectorAll('section').forEach(e => e.classList.add('in')); if (pulled) iv.querySelector('.tas')?.pull(1); iv.scrollTop = y; }
   $$('#d-drift i').forEach(i => i.style.backgroundImage = `url(${ds.dir}petal.webp)`); musicBtn();
@@ -39,7 +40,7 @@ function page() {
 function openUp() {
   const g = $('#d-scr .gate'), iv = $('#d-scr .iv'); if (!g || opened) return;
   opened = true; g.classList.add('open'); $('#d-scr').classList.remove('shut'); iv.inert = false; iv.focus({ preventScroll: true }); $('#d-drift').hidden = false;
-  if (S.mp3 || !okUrl(D(ds.id).song)) Music.play(); musicBtn(); setTimeout(() => g.remove(), calm.matches ? 50 : 3000);
+  if (S.mp3 || !okUrl(D(ds.id).song)) Music.play(); musicBtn(); setTimeout(() => g.remove(), calm.matches ? 50 : 3400);
 }
 const close = () => { opened = false; Music.stop(); $('#d-scr').innerHTML = ''; draw(); };
 function rsvp(k) {

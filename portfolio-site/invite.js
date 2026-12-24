@@ -14,9 +14,8 @@ const evName = (x, l) => l === 'en' || !EVENTS[x] ? x : EVENTS[x][l === 'si' ? 0
 const vars = d => { const p = d.pal; return `--bg:${p.bg};--ink:${p.ink};--acc:${p.acc};--soft:${p.soft};--on:${p.on};--cv:${p.cover};--deep:${p.deep};--ff:${d.font};--fs:${d.size}`; };
 const url = src => `background-image:url('${esc(src)}')`;
 const initials = d => `${esc([...d.a][0] || '')}<i>&amp;</i>${esc([...d.b][0] || '')}`;
-// The thin gold arch. Torana has a carved outline, Pustaka a plain round one.
-const ARCH = { torana: 'M1 60V47Q1 36 11 35Q11 24 22 23Q25 13 36 13Q43 9 50 1Q57 9 64 13Q75 13 78 23Q89 24 89 35Q99 36 99 47V60', pustaka: 'M1 60V50A49 49 0 0 1 99 50V60' };
-const arch = ds => `<div class="arch" aria-hidden="true"><svg viewBox="0 0 100 60"><path d="${ARCH[ds.id]}"/></svg><svg class="sd" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M1 0V10M99 0V10"/></svg><i></i></div>`;
+// The gold arch is three pictures: top, a middle that repeats to fit any height, and a foot with flowers
+const arch = ds => `<div class="arch" aria-hidden="true"><img src="${ds.dir}arch-t.webp" alt=""><i style="background-image:url(${ds.dir}arch-m.webp)"></i><img src="${ds.dir}arch-b.webp" alt=""></div>`;
 const fit = d => Math.min(1, 9 / Math.max([...d.a].length, [...d.b].length)).toFixed(2);
 
 // The first page: photo 1 behind the names, soft and slowly growing. full = with the families, as a guest sees it
@@ -25,11 +24,12 @@ function cover(ds, d, l = 'en', full, guest) {
   return `<div class="cover ${ds.id} ${full ? 'full' : ''}" style="${vars(ds)}"><div class="zoom"><div class="bgp" style="${url(d.photos[0].src)}"></div></div>${arch(ds)}
     <div class="ct">${full && guest ? `<em>${T.for}</em><strong>${esc(guest)}</strong>` : ''}<b style="--fit:${fit(d)}">${esc(d.a)}</b>${fam(d.p1, 'son')}<b class="amp">&amp;</b><b style="--fit:${fit(d)}">${esc(d.b)}</b>${fam(d.p2, 'dau')}${full ? `<em class="iv-l">${T.inv}</em>` : `<span>${esc(fmtDate(d, l, true))}</span>`}</div></div>`;
 }
-// What a guest sees before opening: a pair of doors, or a closed book
-const shut = (ds, d) => ds.id === 'torana'
-  ? `<div class="door l"><div class="panel"></div></div><div class="door r"><div class="panel"></div></div><div class="toran">${many(9, i => `<i style="--n:${[5, 3, 4, 2, 3, 2, 4, 3, 5][i]}">${many([5, 3, 4, 2, 3, 2, 4, 3, 5][i], () => `<img src="${ds.dir}bloom.webp" alt="">`)}</i>`)}</div><div class="knob"><span>${initials(d)}</span></div>`
-  : `<div class="book"><div class="cloth">${arch(ds)}<div class="foil"><span>${initials(d)}</span></div></div><div class="endp"></div></div>`;
-const sealed = (ds, d) => `<span class="sealed ${ds.id}" style="${vars(ds)}">${shut(ds, d)}</span>`;
+// What a guest sees before opening: a pair of carved doors, or a book on a desk. small = the light pictures for tiles, plate = the guest's name
+const shut = (ds, d, small, plate = '') => { const s = small ? '-s' : '', pic = (n, c = '') => `<img class="${c}" src="${ds.dir}${n}.webp" alt="" draggable="false">`;
+  return ds.id === 'torana'
+  ? `<div class="sc"><div class="door l">${pic('doors' + s)}</div><div class="door r">${pic('doors' + s)}</div>${pic('toran', 'toran')}<div class="knob">${pic('knob')}<span>${initials(d)}</span></div></div>${plate}`
+  : `<div class="sc">${pic('desk' + s, 'desk')}</div><div class="book">${pic('page')}<div class="leaf">${small ? '' : cover(ds, d)}</div><div class="lid"><div class="face">${pic('book')}<div class="foil"><span>${initials(d)}</span></div>${plate}</div><div class="endp"></div></div></div>`; };
+const sealed = (ds, d) => `<span class="sealed ${ds.id}" style="${vars(ds)}">${shut(ds, d, true)}</span>`;
 
 const okUrl = u => /^https:\/\/[^\s"'<>]+$/i.test(u) ? u : '';
 const mapUrl = d => okUrl(d.map) || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(d.venue);
@@ -44,19 +44,18 @@ function inviteHTML(ds, d, l, o) {
   const T = INV[l], book = ds.id === 'pustaka', ev = byTime(d.events), sec = (c, k, x) => `<section class="${c}" data-k="${k}">${x}</section>`, dt = new Date(d.date + 'T12:00:00');
   const day = `<p class="wd">${CAL[l].d[dt.getDay()]}</p><p class="dn">${dt.getDate()}</p><p class="my">${CAL[l].m[dt.getMonth()]} ${dt.getFullYear()}</p><p class="at">${T.rite(esc(evName(d.rite, l)), esc(fmtTime(d.time, l)))}</p>`;
   const after = `<div class="cd" data-cd="${+when(d) || 0}" data-today="${T.today}">${[T.days, T.hrs, T.min, T.sec].map(x => `<div><b>0</b><span>${x}</span></div>`).join('')}</div><div class="cal"><button type="button" class="ib go" data-ics>${T.ics}</button><a class="tl" target="_blank" rel="noopener" href="${esc(calLink(d))}">${T.cal}</a></div>`;
-  const tassel = '<svg viewBox="0 0 60 150" aria-hidden="true"><path class="cord" d="M30 0V44"/><circle cx="30" cy="50" r="11"/><path d="M20 60h20l3 14H17z"/><path class="fr" d="M17 74h26l5 70q-18 8-36 0z"/><path class="ln" d="M21 76l-4 68M26 76l-2 71M30 76v72M34 76l2 71M39 76l4 68M17 74h26"/></svg>';
   return `<div class="iv ${ds.id}" lang="${l}" style="${vars(ds)}" tabindex="-1">
     ${sec('first', 'g1', cover(ds, d, l, 1, o.guest) + `<p class="down" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></p>`)}
-    ${sec('date', 'g4', book ? `<h2>${T.save}</h2><div class="tas"><div class="rod"></div><div class="roll"><div class="rin">${day}</div></div><button type="button" class="pull" aria-label="${T.pull}">${tassel}</button></div><p class="ht">${T.pull}</p><div class="aft">${after}</div>` : `<h2>${T.save}</h2><div class="day">${day}</div>${after}`)}
+    ${sec('date', 'g4', book ? `<h2>${T.save}</h2><div class="tas"><img class="rod" src="${ds.dir}rod.webp" alt=""><div class="roll"><div class="rin">${day}</div></div><img class="rod two" src="${ds.dir}rod.webp" alt=""><button type="button" class="pull" aria-label="${T.pull}"><img src="${ds.dir}tassel.webp" alt="" draggable="false"></button></div><p class="ht">${T.pull}</p><div class="aft">${after}</div>` : `<h2>${T.save}</h2><div class="day">${day}</div>${after}`)}
     ${ev.length ? sec('fns', 'g6', `<h2>${T.fns}</h2>` + (book ? `<div class="swipe"><div class="tabs">${ev.map((e, i) => `<button type="button" data-to="${i}" aria-pressed="${!i}">${esc(evName(e.x, l))}</button>`).join('')}</div><div class="car" tabindex="0" aria-label="${T.fns}">${ev.map(e => `<article style="${tint(e)}">${fnBody(e, l)}</article>`).join('')}</div><div class="nav">${arrows(l)}</div></div>` : `<div class="fstack">${ev.map((e, i) => `<article style="${tint(e)};--n:${i};--step:${Math.min(9, 40 / ev.length).toFixed(1)}">${fnBody(e, l)}</article>`).join('')}</div>`)) : ''}
-    ${sec('story', 'g7', `<h2>${T.story}</h2><div class="swipe"><div class="car" tabindex="0" aria-label="${T.story}">${d.photos.map(p => `<figure><img src="${esc(p.src)}" alt="${esc(evName(p.cap || '', l))}" loading="lazy" draggable="false"><figcaption>${esc(evName(p.cap || '', l))}</figcaption></figure>`).join('')}</div><div class="nav">${arrows(l)}</div><div class="dots" aria-hidden="true">${d.photos.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>`)}
+    ${sec('story', 'g7', `<h2>${T.story}</h2><div class="swipe"><div class="car" tabindex="0" aria-label="${T.story}">${d.photos.map(p => `<figure><div class="pr"><img src="${esc(p.src)}" alt="${esc(evName(p.cap || '', l))}" loading="lazy" draggable="false"><i></i></div><figcaption>${esc(evName(p.cap || '', l))}</figcaption></figure>`).join('')}</div><div class="nav">${arrows(l)}</div><div class="dots" aria-hidden="true">${d.photos.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div></div>`)}
     ${sec('venue', 'g4', `<h2>${T.where}</h2><svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-4-5-6.500-8-6.500-11.500a6.500 6.500 0 0 1 13 0C18.500 13 16 16 12 21z"/><circle cx="12" cy="9.500" r="2.300"/></svg><p class="vn">${esc(d.venue)}</p><a class="ib go" target="_blank" rel="noopener" href="${esc(mapUrl(d))}">${T.dir}</a>`)}
     ${sec('reply', 'g5', `<h2>${T.rsvp}</h2><div class="rs">${rsvpHTML(l, o.r, o.seats)}</div>`)}
     ${sec('fin', 'g1', `<div class="zoom"><div class="bgp" style="${url(d.photos[0].src)}"></div></div><p class="ini">${initials(d)}</p><p class="cl">${esc(d.own || l === 'en' ? d.close : T.close)}</p>${!o.mp3 && okUrl(d.song) ? `<a class="ib" target="_blank" rel="noopener" href="${esc(d.song)}">♫ ${T.song}</a>` : ''}`)}
   </div>`;
 }
 // The closed doors or book, on top of the invitation
-const gateHTML = (ds, d, l, guest) => `<div class="gate ${ds.id}" lang="${l}" style="${vars(ds)}">${shut(ds, d)}<p class="gt"><small>${INV[l].for}</small>${esc(guest)}</p><button type="button" class="tap">${INV[l].tap}</button></div>`;
+const gateHTML = (ds, d, l, guest) => `<div class="gate ${ds.id}" lang="${l}" style="${vars(ds)}">${shut(ds, d, false, `<p class="gt"><small>${INV[l].for}</small>${esc(guest)}</p>`)}<button type="button" class="tap">${INV[l].tap}</button></div>`;
 
 // Makes an invitation work: sections appear on scrolling, cards swipe, the tassel pulls, the calendar file downloads
 function bring(iv, d, auto) {

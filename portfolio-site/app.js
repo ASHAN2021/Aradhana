@@ -152,7 +152,10 @@ async function cardDraw() {
     const k = Math.max(W / im.naturalWidth, H / im.naturalHeight) * 1.1, s = document.createElement('canvas'), g = s.getContext('2d'); s.width = 45; s.height = 80; g.drawImage(im, (45 - im.naturalWidth * k / 24) / 2, (80 - im.naturalHeight * k / 24) / 2, im.naturalWidth * k / 24, im.naturalHeight * k / 24);
     x.imageSmoothingQuality = 'high'; x.globalAlpha = .5; x.drawImage(s, 0, 0, W, H); x.globalAlpha = 1;
   }
-  { const g = 8.4, l = (W - 100 * g) / 2; x.save(); x.translate(l, 250); x.scale(g, g); x.strokeStyle = '#e3b95f'; x.lineWidth = .8; const p = new Path2D(ARCH[ds.id]); p.lineTo(99, 165); p.lineTo(1, 165); p.lineTo(1, 60); x.stroke(p); x.restore(); }
+  if (pic) { // the gold arch, in the same three pieces as the invitation
+    const P = await Promise.all(['t', 'm', 'b'].map(k => { const i = new Image(); i.src = `${ds.dir}arch-${k}.webp`; return i.decode().then(() => i, () => null); })); if (my !== cardN) return;
+    if (P.every(Boolean)) { const w = W, l = (W - w) / 2, [a, m, b] = P.map(i => i.naturalHeight * w / i.naturalWidth), top = 170, end = H - 130 - b; for (let v = top + a - 1; v < end; v += m) { const k = Math.min(m, end - v + 1); x.drawImage(P[1], 0, 0, P[1].naturalWidth, P[1].naturalHeight * k / m, l, v, w, k + .6); } x.drawImage(P[0], l, top, w, a); x.drawImage(P[2], l, end, w, b); }
+  }
   x.fillStyle = ds.pal.cover; x.textAlign = 'center';
   let z = 150; x.font = `${z}px ${fam}`; const w = Math.max(x.measureText(d.a).width, x.measureText(d.b).width); if (w > 720) z *= 720 / w;
   x.font = '600 48px Figtree, sans-serif'; x.fillText('Save the date', W / 2, 700);
