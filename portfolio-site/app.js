@@ -17,7 +17,7 @@ const GUESTS = () => [
   [4, 'Fathima & Rizwan', 2, 'opened', 'maybe', 2, 0], [5, 'Office friends', 8, 'opened', 'yes', 7, 0], [6, 'Selvam family', 5, 'sent', 'none'], [7, 'Uncle Bandula', 2, 'opened', 'no', 0, 0, 'We are abroad that week. Blessings!'], [8, 'Chamari', 1, 'new', 'none']
 ].map(([id, name, seats, inv, ans, n = 0, meal = 0, wish = '']) => ({ id, name, seats, inv, ans, n, meal, wish, ph: '' }));
 
-const S = Object.assign({ lang: 'en', plang: 'en', ds: 'oonjal', d: {}, plan: 'two', step: 0, langs: ['si', 'en'], note: '', guests: GUESTS(), ticks: [] }, store.get());
+const S = Object.assign({ lang: 'en', plang: 'en', ds: 'ranmini', d: {}, plan: 'two', step: 0, langs: ['si', 'en'], note: '', guests: GUESTS(), ticks: [] }, store.get());
 let filter = 'all', dlg = { ds: S.ds, l: 'en', r: null, guest: null };
 const save = () => store.set(S);
 const t = (k, en) => (SITE[S.lang]?.[k] ?? en);
@@ -25,14 +25,14 @@ const rs = n => n.toLocaleString('en-US');
 // The couple's own details, with sample details of the chosen design where they have typed nothing
 const D = id => { const ds = design(id), d = S.d; return { a: d.a || ds.a, b: d.b || ds.b, date: d.date || nextSat(), time: d.time || DAY[ds.kind][0][0], venue: d.venue || ds.venue, p1: d.p1 ?? (PARENTS[id]?.[0] || 'Mr. & Mrs. Fernando'), p2: d.p2 ?? (PARENTS[id]?.[1] || 'Mr. & Mrs. Silva'), photo: d.photo, events: d.events || DAY[ds.kind].map(([t, x]) => ({ t, x })) }; };
 // Sample parents that suit the design, until the couple types their own
-const PARENTS = { firdaus: ['Mr. & Mrs. Farook', 'Mr. & Mrs. Hameed'], kolam: ['Mr. & Mrs. Sivakumar', 'Mr. & Mrs. Rajan'], noor: ['Mr. & Mrs. Farook', 'Mr. & Mrs. Hameed'] };
+const PARENTS = { malar: ['Mr. & Mrs. Sivakumar', 'Mr. & Mrs. Rajan'], firdaus: ['Mr. & Mrs. Farook', 'Mr. & Mrs. Hameed'], kolam: ['Mr. & Mrs. Sivakumar', 'Mr. & Mrs. Rajan'], noor: ['Mr. & Mrs. Farook', 'Mr. & Mrs. Hameed'] };
 const waLink = msg => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`;
 function toast(x) { $('.toast')?.remove(); const e = document.createElement('div'); e.className = 'toast'; e.role = 'status'; e.textContent = x; ($('dialog[open]') || document.body).append(e); setTimeout(() => e.remove(), 2600); }
 const copy = async x => { try { await navigator.clipboard.writeText(x); toast('Copied'); } catch { toast('Copying is blocked here. Select the text instead.'); } };
 
 /* ---------- home ---------- */
 const PLAN_F = {
-  one: [['f_any', 'Any of the sixteen designs'], ['f_unl', 'Unlimited guests, each with their own link'], ['f_lang', 'Sinhala, Tamil and English'], ['f_dash', 'Guest list with live replies'], ['f_music', 'Music, photos and map']],
+  one: [['f_any', 'Any of the nineteen designs'], ['f_unl', 'Unlimited guests, each with their own link'], ['f_lang', 'Sinhala, Tamil and English'], ['f_dash', 'Guest list with live replies'], ['f_music', 'Music, photos and map']],
   two: [['f_all', 'Everything in “One event”'], ['f_two', 'Two invitations, each with its own design'], ['f_two2', 'A separate guest list for each day']],
   custom: [['f_all', 'Everything in “One event”'], ['f_new', 'A new design drawn only for you'], ['f_story', 'Your colours, flowers and theme']]
 };
@@ -49,12 +49,12 @@ function wear(p, id) {
 function heroDraw() {
   const ds = design(S.ds), d = D(S.ds), l = S.lang, v = vars(ds), T = INV[l]; wear(ds.pal, S.ds);
   $('#h-inv').innerHTML = inviteHTML(ds, d, l, { guest: 'Nimal & family', seats: 4, r: { ans: 'yes', n: 4, meal: 0, wish: '' } });
-  const i = DESIGNS.indexOf(ds), N = DESIGNS[(i + 4) % DESIGNS.length];
+  const i = DESIGNS.indexOf(ds), N = DESIGNS[(i + 1) % DESIGNS.length];
   $('#e-duo').innerHTML = [N, ds].map(x => `<div class="phone"><div class="scr">${cover(x, D(x.id), l)}</div></div>`).join('');
   // Feature tiles are drawn from the real invitation
   const one = (b, c = '') => `<div class="inv ${c}" lang="${l}" style="${v}">${b}</div>`;
-  $('#t-env').innerHTML = envelopeHTML(ds, d, l, 'Nimal & family');
-  if (ds.r3d) envReady($('#t-env .env'));
+  $('#t-env').innerHTML = ds.r3d ? sealed(ds, d) : envelopeHTML(ds, d, l, 'Nimal & family');
+  $$('.flo').forEach(e => { e.hidden = !ds.r3d; if (ds.r3d) e.src = ds.r3d + 'bloom.webp'; });
   $('#t-lang').innerHTML = `<div class="tri" style="${v}">${['si', 'en', 'ta'].map(k => `<div lang="${k}"><p>${INV[k].inv}</p><b>${esc(fmtDate(d, k))}</b></div>`).join('')}</div>`;
   $('#t-rsvp').innerHTML = one(`<section><h3>${T.rsvp}</h3><div class="rs">${rsvpHTML(l, { ans: 'yes', n: 4, meal: 0, wish: '' }, 4)}</div></section>`);
   $('#t-map').innerHTML = one(`<section><h3>${T.where}</h3><p class="par">${esc(d.venue)}</p><p class="dt">${esc(fmtDate(d, l))}</p><span class="ib go">${T.dir}</span><span class="ib">${T.cal}</span></section>`);
@@ -82,7 +82,8 @@ function frame() {
   due = 0; $('#dock').hidden = view() !== 'home' || scrollY < $('.hero').offsetHeight - innerHeight * .5; if (view() !== 'home') return;
   const hero = $('.hero'), ph = $('#h-phone'), text = $('#h-text'), inv = $('#h-inv'), H = innerHeight, room = hero.offsetHeight - H;
   if (scrollY > hero.offsetHeight + H) return;
-  const p = calm.matches || room <= 0 ? 0 : clamp(scrollY / room), a = 1 - (1 - clamp(p / .16)) ** 3, q = clamp((p - .18) / .76), small = innerWidth <= 820;
+  const p = calm.matches || room <= 0 ? 0 : clamp(scrollY / room); $('.pin').style.setProperty('--p', p.toFixed(3));
+  const a = 1 - (1 - clamp(p / .16)) ** 3, q = clamp((p - .18) / .76), small = innerWidth <= 820;
   const x = small ? 0 : Math.min(innerWidth * .25, 350) * (1 - a), y0 = small ? text.offsetTop + text.offsetHeight + 26 + ph.offsetHeight * .45 - ph.offsetTop : 0;
   ph.style.transform = `translate(-50%,-50%) translate(${x}px,${y0 * (1 - a)}px) scale(${.9 + .1 * a})`;
   text.style.opacity = 1 - clamp(p / .09); text.inert = p > .07;
@@ -97,7 +98,10 @@ const swatches = el => el.innerHTML = DESIGNS.map(d => `<button type="button" da
 const OWN = [[300, 70, -150, 1.5], [340, 170, -190, 1.3], [50, 590, 30, 1.6], [140, 640, 70, 1.4]].map((l, i) => leaf(...l, i % 2 ? '#8c0b3a' : '#9d0f43', '#d8447a')).join('') + araliya(292, 88, 1.5, 10, '#fff3d6') + araliya(200, 44, .9, 40, '#fff3d6') + araliya(70, 560, 1.6, 30, '#fff3d6') + araliya(166, 606, 1, 0, '#fff3d6');
 function galDraw() {
   $('#filters').innerHTML = [['all', 'All'], ['poruwa', 'Poruwa'], ['hindu', 'Hindu'], ['church', 'Church'], ['nikah', 'Nikah'], ['modern', 'Modern'], ['reception', 'Reception']].map(([k, e]) => `<button data-filter="${k}" aria-pressed="${filter === k}">${t(k, e)}</button>`).join('');
-  $('#gal').innerHTML = DESIGNS.filter(d => filter === 'all' || d.kind === filter).map(d => `<article><button class="cv phone" data-open="${d.id}" aria-label="Open ${d.name}"><span class="scr">${cover(d, D(d.id), S.lang)}</span></button><h3>${d.name}</h3>${S.lang === 'en' ? `<p>${d.text}</p>` : `<p>${t(d.kind)}</p>`}<div class="lk"><button data-open="${d.id}">${t('sample', 'Open sample')}</button><a href="#create" data-ds="${d.id}">${t('use', 'Use this design')}</a></div></article>`).join('') + `<article class="own"><a class="phone" href="#create" data-plan="custom"><span class="scr"><svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${OWN}</svg><span><b>${t('plan_custom', 'Custom design')}</b>${t('f_new', 'A new design drawn only for you')}</span></span></a></article>`;
+  const shown = DESIGNS.filter(d => filter === 'all' || d.kind === filter), links = d => `<div class="lk"><button data-open="${d.id}">${t('sample', 'Open sample')}</button><a href="#create" data-ds="${d.id}">${t('use', 'Use this design')}</a></div>`;
+  const real = shown.filter(d => d.r3d); $('#three').hidden = !real.length;
+  $('#gal3').innerHTML = real.map(d => `<article><button class="pair" data-open="${d.id}" aria-label="Open ${d.name}" style="--t:${d.pal.soft};--u:${d.pal.bg}"><span class="phone"><span class="scr">${sealed(d, D(d.id))}</span></span><span class="cardp">${cover(d, D(d.id), S.lang)}</span></button><h3>${d.name}</h3><p>${S.lang === 'en' ? d.text : t(d.kind)}</p>${links(d)}</article>`).join('');
+  $('#gal').innerHTML = shown.filter(d => !d.r3d).map(d => `<article><button class="cv phone" data-open="${d.id}" aria-label="Open ${d.name}"><span class="scr">${cover(d, D(d.id), S.lang)}</span></button><h3>${d.name}</h3>${S.lang === 'en' ? `<p>${d.text}</p>` : `<p>${t(d.kind)}</p>`}<div class="lk"><button data-open="${d.id}">${t('sample', 'Open sample')}</button><a href="#create" data-ds="${d.id}">${t('use', 'Use this design')}</a></div></article>`).join('') + `<article class="own"><a class="phone" href="#create" data-plan="custom"><span class="scr"><svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${OWN}</svg><span><b>${t('plan_custom', 'Custom design')}</b>${t('f_new', 'A new design drawn only for you')}</span></span></a></article>`;
   $('#r-all').textContent = $('#gal').classList.contains('all') ? t('less', 'Show less') : t('browse', 'Browse all designs');
 }
 function siteLang() {

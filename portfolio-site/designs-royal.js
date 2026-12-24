@@ -1,5 +1,18 @@
-// Royal designs. Both use our own rendered 3D pictures in assets/; the SVG scene is the fallback.
+// 3D designs. They use our own rendered 3D pictures in assets/; the SVG scene is the fallback.
 {
+  const more = [{
+    id: 'seraphina', name: 'Seraphina', kind: 'church', a: 'Rebecca', b: 'Shane', venue: 'St. Anne’s Church, Negombo',
+    text: 'White roses, candles and a rose window in ivory and blue.', font: "'Pinyon Script'", size: 14, top: 39, room: 600,
+    r3d: 'assets/seraphina/', lift: .3, sash: '#7f98ba', seal: '#fbe9bd',
+    pal: { bg: '#fbf9f4', ink: '#2c3c58', acc: '#4d6993', soft: '#e6ecf5', on: '#fff', cover: '#2c3c58' },
+    scene: (u, d) => design('chapel').scene(u, d)
+  }, {
+    id: 'muthu', name: 'Muthu', kind: 'modern', a: 'Senali', b: 'Ruwan', venue: 'Palm Cove Hotel, Bentota',
+    text: 'A gold hoop of flowers over the sea, with shells and pearls.', font: "'Parisienne'", size: 11, top: 30.5, room: 520, pad: 22, line: [181, 42],
+    r3d: 'assets/muthu/', sash: '#1f8a90', seal: '#ffeec4',
+    pal: { bg: '#fff8f0', ink: '#1d4c52', acc: '#1c7b82', soft: '#fbe8db', on: '#fff', cover: '#1d4c52' },
+    scene: (u, d) => design('galle').scene(u, d)
+  }];
   const PET = 'M0 4C-30-2-40-40-20-58-8-68 8-68 20-58 40-40 30-2 0 4';
   const rose = (u, x, y, s, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><ellipse cx="3" cy="9" rx="60" ry="56" fill="#46563f" opacity=".2"/>
     ${many(7, i => `<path transform="rotate(${i * 360 / 7})" fill="url(#${u}p)" stroke="#d3bd91" stroke-width=".8" d="${PET}"/>`)}
@@ -19,6 +32,12 @@
     pal: { bg: '#4a0a16', ink: '#ffeccb', acc: '#e7b04b', soft: '#5d101f', on: '#3a0710', cover: '#ffeccb' },
     scene: (u, d) => design('magul').scene(u, d)
   }, {
+    id: 'malar', name: 'Malar', kind: 'hindu', a: 'Abirami', b: 'Karthik', venue: 'Temple Road Hall, Jaffna',
+    text: 'A temple tower, marigold strings and lamps on teal.', font: "'Great Vibes'", size: 14.5, top: 38, room: 600,
+    r3d: 'assets/malar/', lift: .36, sash: '#a01650', seal: '#ffe2a0', foil: 'linear-gradient(170deg,#d39a36,#ffe9ae 45%,#c78f2f 78%)',
+    pal: { bg: '#06323a', ink: '#fff3d6', acc: '#f0b03c', soft: '#0b4a54', on: '#06323a', cover: '#fff3d6' },
+    scene: (u, d) => design('kolam').scene(u, d)
+  }, {
     id: 'firdaus', name: 'Firdaus', kind: 'nikah', a: 'Amina', b: 'Rashid', venue: 'Rose Garden Hall, Colombo 03',
     text: 'Cream roses, lanterns and an emerald ribbon.', font: "'Great Vibes'", size: 15.5, top: 39, room: 640,
     r3d: 'assets/firdaus/', sash: '#14573f', verse: ['وَخَلَقْنَاكُمْ أَزْوَاجًا', 'And We created you in pairs', 'Qur’an 78:8'],
@@ -34,5 +53,5 @@
       ${[[112, 34, 1, 110], [248, 34, 1, -110], [22, 176, 1, 170], [338, 176, 1, -170], [150, 606, 1, 50], [210, 606, 1, -50], [24, 446, 1, 10], [336, 446, 1, -10], [92, 536, .9, 30], [268, 536, .9, -30]].map(l => bud(u, ...l)).join('')}
       ${rose(u, 34, 38, .92, 10)}${rose(u, 326, 38, .92, 40)}${rose(u, 84, 22, .5, 70)}${rose(u, 276, 22, .5, 20)}${rose(u, 18, 112, .52, 30)}${rose(u, 342, 112, .52, 60)}
       ${rose(u, 46, 588, 1.12, 0)}${rose(u, 314, 588, 1.12, 30)}${rose(u, 112, 624, .72, 50)}${rose(u, 248, 624, .72, 10)}${rose(u, 26, 502, .6, 80)}${rose(u, 334, 502, .6, 25)}${rose(u, 180, 634, .56, 15)}`
-  });
+  }, ...more);
 }

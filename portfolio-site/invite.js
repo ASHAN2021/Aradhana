@@ -12,11 +12,11 @@ const fmtDate = (d, l, short) => { if (!d.date) return ''; const x = new Date(d.
 const fmtTime = (t, l) => { if (!t) return ''; const [h, m] = t.split(':'), pm = h >= 12, x = `${h % 12 || 12}.${m}`; return l === 'si' ? `${pm ? 'ප.ව.' : 'පෙ.ව.'} ${x}` : l === 'ta' ? `${pm ? 'பி.ப.' : 'மு.ப.'} ${x}` : `${x} ${pm ? 'pm' : 'am'}`; };
 const byTime = ev => [...ev].sort((a, b) => a.t.localeCompare(b.t));
 const evName = (x, l) => l === 'en' || !EVENTS[x] ? x : EVENTS[x][l === 'si' ? 0 : 1];
-const vars = d => { const p = d.pal; return `--bg:${p.bg};--ink:${p.ink};--acc:${p.acc};--soft:${p.soft};--on:${p.on};--cv:${p.cover};--ff:${d.font};--fs:${d.size}cqw;--top:${d.top}%;--sash:${d.sash || `color-mix(in srgb,${p.acc} 72%,#000)`};--foil:${d.foil || 'linear-gradient(170deg,#5f430f,#b98a2e 45%,#6b4c12 75%)'};--wax:${d.seal || '#f1cf82'}`; };
+const vars = d => { const p = d.pal; return `--bg:${p.bg};--ink:${p.ink};--acc:${p.acc};--soft:${p.soft};--on:${p.on};--cv:${p.cover};--ff:${d.font};--fs:${d.size}cqw;--top:${d.top}%;--sash:${d.sash || `color-mix(in srgb,${p.acc} 72%,#000)`};--foil:${d.foil || 'linear-gradient(170deg,#5f430f,#b98a2e 45%,#6b4c12 75%)'};--wax:${d.seal || '#f1cf82'};--pad:${d.pad || 17}%`; };
 
 function cover(ds, d, l = 'en', big) {
   const long = Math.max(d.a.length, d.b.length), fit = Math.min(1, 9 / long);
-  return `<div class="cover ${ds.r3d ? 'r3' : ''}" style="${vars(ds)}">${ds.r3d ? `<img class="ci" src="${ds.r3d}frame${big ? '' : '-s'}.webp" alt="">` : `<svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ds.scene('s' + ++uidN, d)}</svg>`}
+  return `<div class="cover ${ds.r3d ? 'r3' : ''}" style="${vars(ds)}">${ds.r3d ? `<img class="ci" src="${ds.r3d}frame${big ? '' : '-s'}.webp" alt="" ${big ? '' : 'loading="lazy"'}>` : `<svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ds.scene('s' + ++uidN, d)}</svg>`}
     <div class="ct"><b style="font-size:calc(var(--fs)*${fit.toFixed(2)})">${esc(d.a)}<i>&amp;</i>${esc(d.b)}</b><span>${esc(fmtDate(d, l, true))}</span></div></div>`;
 }
 function calLink(d) {
@@ -88,6 +88,8 @@ const Music = {
   stop() { clearInterval(this.timer); this.on = false; }
 };
 
+// The closed envelope as one picture, for tiles
+const sealed = (ds, d) => `<span class="sealed" style="--wax:${ds.seal || '#f1cf82'}"><img src="${ds.r3d}envelope.webp" alt="" loading="lazy"><span>${esc([...d.a][0] || '')}<i>&amp;</i>${esc([...d.b][0] || '')}</span></span>`;
 // The rendered bow is a sheet of 12 pictures, from tied to undone
 const bowFrame = (cv, im, n) => { const x = cv.getContext('2d'), w = im.naturalWidth / 4, h = im.naturalHeight / 3; x.clearRect(0, 0, cv.width, cv.height); x.drawImage(im, n % 4 * w, (n >> 2) * h, w, h, 0, 0, cv.width, cv.height); };
 // Shows a rendered envelope once every picture has loaded, so it never appears in pieces
